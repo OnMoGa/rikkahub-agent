@@ -66,6 +66,33 @@ class PreferencesStoreTest {
     }
 
     /**
+     * #2: `translationTargetLanguage` is a new field. An install that predates it wrote
+     * JSON with no such key at all - reproduced here by stripping the key from a fresh
+     * encode - and it MUST still decode, defaulting to the previously hardcoded
+     * Simplified Chinese so upgraded installs see no behaviour change.
+     */
+    @Test
+    fun `settings decodes when the translationTargetLanguage key is absent, as in a pre-existing install`() {
+        val fullJson = JsonInstant.encodeToString(Settings())
+        val withoutKey = JsonObject(
+            JsonInstant.parseToJsonElement(fullJson).jsonObject.filterKeys { it != "translationTargetLanguage" }
+        )
+
+        val decoded = JsonInstant.decodeFromString<Settings>(withoutKey.toString())
+
+        assertEquals(java.util.Locale.SIMPLIFIED_CHINESE.toLanguageTag(), decoded.translationTargetLanguage)
+    }
+
+    @Test
+    fun `translationTargetLanguage round-trips a non-default value`() {
+        val settings = Settings(translationTargetLanguage = "ja")
+
+        val decoded = JsonInstant.decodeFromString<Settings>(JsonInstant.encodeToString(settings))
+
+        assertEquals("ja", decoded.translationTargetLanguage)
+    }
+
+    /**
      * Upstream RikkaHub added `MAX` (@SerialName "max") to `ReasoningLevel` on 2026-08-14. An
      * assistant JSON exported by upstream (or by this app after the level was added) carries
      * that literal string, so it MUST decode back to [ReasoningLevel.MAX] instead of failing

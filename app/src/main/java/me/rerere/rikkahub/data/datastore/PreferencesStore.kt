@@ -62,6 +62,7 @@ import me.rerere.search.SearchServiceOptions
 import me.rerere.tts.provider.TTSProviderSetting
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import java.util.Locale
 import kotlin.uuid.Uuid
 
 enum class AutoCompactionThresholdMode {
@@ -71,6 +72,13 @@ enum class AutoCompactionThresholdMode {
 
 /** Default automatic compaction summary target as a percentage of the active context. */
 const val DEFAULT_CONTEXT_COMPACTION_TARGET_PERCENT = 1
+
+/**
+ * Default translator target language (#2) as a BCP-47 tag. Matches the previously hardcoded
+ * [Locale.SIMPLIFIED_CHINESE], so installs predating the field keep their behaviour through
+ * the missing-key fallback - no explicit migration needed.
+ */
+val DEFAULT_TRANSLATION_TARGET_LANGUAGE = Locale.SIMPLIFIED_CHINESE.toLanguageTag()
 
 private const val TAG = "PreferencesStore"
 
@@ -157,6 +165,7 @@ class SettingsStore(
         val TITLE_PROMPT = stringPreferencesKey("title_prompt")
         val TRANSLATION_PROMPT = stringPreferencesKey("translation_prompt")
         val TRANSLATE_THINKING_BUDGET = intPreferencesKey("translate_thinking_budget")
+        val TRANSLATION_TARGET_LANGUAGE = stringPreferencesKey("translation_target_language")
         val SUGGESTION_PROMPT = stringPreferencesKey("suggestion_prompt")
         val OCR_MODEL = stringPreferencesKey("ocr_model")
         val OCR_PROMPT = stringPreferencesKey("ocr_prompt")
@@ -264,6 +273,7 @@ class SettingsStore(
                 preferences[TITLE_PROMPT] = settings.titlePrompt
                 preferences[TRANSLATION_PROMPT] = settings.translatePrompt
                 preferences[TRANSLATE_THINKING_BUDGET] = settings.translateThinkingBudget
+                preferences[TRANSLATION_TARGET_LANGUAGE] = settings.translationTargetLanguage
                 preferences[SUGGESTION_PROMPT] = settings.suggestionPrompt
                 preferences[OCR_MODEL] = settings.ocrModelId.toString()
                 preferences[OCR_PROMPT] = settings.ocrPrompt
@@ -363,6 +373,9 @@ class SettingsStore(
                 titlePrompt = preferences[TITLE_PROMPT] ?: DEFAULT_TITLE_PROMPT,
                 translatePrompt = preferences[TRANSLATION_PROMPT] ?: DEFAULT_TRANSLATION_PROMPT,
                 translateThinkingBudget = preferences[TRANSLATE_THINKING_BUDGET] ?: 0,
+                // #2: key absent -> the pre-persistence hardcoded default, no migration needed.
+                translationTargetLanguage = preferences[TRANSLATION_TARGET_LANGUAGE]
+                    ?: DEFAULT_TRANSLATION_TARGET_LANGUAGE,
                 suggestionPrompt = preferences[SUGGESTION_PROMPT] ?: DEFAULT_SUGGESTION_PROMPT,
                 ocrModelId = preferences[OCR_MODEL]?.let { runCatching { Uuid.parse(it) }.getOrNull() } ?: Uuid.random(),
                 ocrPrompt = preferences[OCR_PROMPT] ?: DEFAULT_OCR_PROMPT,
@@ -847,6 +860,12 @@ data class Settings(
     val translateModeId: Uuid = Uuid.random(),
     val translatePrompt: String = DEFAULT_TRANSLATION_PROMPT,
     val translateThinkingBudget: Int = 0,
+    /**
+     * Default translator target language as a BCP-47 tag (#2). The translator screen's
+     * language picker persists the user's choice here and reads it back on open. Defaults to
+     * the previously hardcoded Simplified Chinese, so pre-existing installs need no migration.
+     */
+    val translationTargetLanguage: String = DEFAULT_TRANSLATION_TARGET_LANGUAGE,
     val enableSuggestion: Boolean = true,
     val suggestionPrompt: String = DEFAULT_SUGGESTION_PROMPT,
     val ocrModelId: Uuid = Uuid.random(),

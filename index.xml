@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+<repo name="RikkaHub Agent Nightly" icon="icon.png" pubkey="30820313308201fba00302010202087241fd2062d8b326300d06092a864886f70d01010c05003037310b30090603550406130255533110300e060355040a1307416e64726f6964311630140603550403130d416e64726f69642044656275673020170d3236313233303033313530355a180f32303536313232323033313530355a3037310b30090603550406130255533110300e060355040a1307416e64726f6964311630140603550403130d416e64726f696420446562756730820122300d06092a864886f70d01010105000382010f003082010a0282010100e59bd52cb0e59321f66ed92d3d32c48474e8cc33411bd11429bc5ecffb46345f8f9c9e1052c00a69004d15045fe3c5336918f71818ef6cf0ac113053e89a3a34f0d763f3cbbe82a055d25e28b1c54f73a8d35936fd16d08b20b38613d06f78de847e744f2dfd7fe6cb3d0cdbc65e98615a64dfa1040cdddeb8a2518699c662ed87ff5c862511a3ac6da95618699f4a9b83558630e43a40ab05e88fa87ecf318b766ecb3a035609d312d701cf604f38d0c5a76c853064fd6b269a869fd7c33fcb45c7f856fe85245c89e6111d2d9d71b108ef96b3be45f95efad739b607e8fb2ae0eebc9f81344971f5a362feb6fc6c05b23a78f9c4f1099b62ccf09da16d4e270203010001a321301f301d0603551d0e04160414d3b4b015fb865c3225203a299847618f83291c3a300d06092a864886f70d01010c05000382010100c7c2006b9ce509952955c9153f906640055b872ec92712416171dea32d5b227f88c30b1dcbd3e4311376137cbdbd11fc81457d835b6b4337a52b5d8e8fca69a0a236314f486efcc531bcc9147a3ddc37ca686a45e96642114e05157716153d69699c9c4c445dd847f2a7f6e814ae80680a73f09c1420746853219064f5b587331d6efaab5fb27a3226a1a5a267b5bcc39bd1aab1214f1eac70f963067e7ca5722076dbcd66355ff199cdd45e770110bc2a43caadc66d47a26fdb170b2a3a824ad632b093e7a2e061fb5f4c940ea9f61e01adb92040869a271969642dd867329f00b01c8b4d9799b800c35411af62e5c25e99f65b550bde5a9813d98b1f902e89" timestamp="1798608746" url="https://onmoga.github.io/rikkahub-agent" version="20002"><description>Nightly CI builds of RikkaHub Agent (arm64). Unofficial personal repo, signed with a self-made key.</description></repo>
+<application id="excp.rikkahub">
+<id>excp.rikkahub</id>
+<added>2026-12-30</added>
+<lastupdated>2026-12-30</lastupdated>
+<name>RikkaHub Agent (nightly)</name>
+<summary>On-device AI agent fork of RikkaHub - nightly CI build (arm64)</summary>
+<icon>icon.png</icon>
+<desc>Nightly automated build of RikkaHub Agent: a fork of RikkaHub that turns the Android LLM chat client into an on-device agent with 80+ device tools, AI-authored workflows, scheduled jobs and more. Unofficial personal repo for easy self-update via F-Droid.</desc>
+<license>AGPL-3.0-only</license>
+<categories>Internet</categories>
+<web>https://github.com/OnMoGa/rikkahub-agent</web>
+<source>https://github.com/OnMoGa/rikkahub-agent</source>
+<tracker>https://github.com/OnMoGa/rikkahub-agent/issues</tracker>
+<package>
+<version>2.5.1</version>
+<versioncode>187010</versioncode>
+<apkname>rikkahub-arm64.apk</apkname>
+<hash type="sha256">dab2b85d8ab65bfc27816e21a972410e075f3119c1a570de3ea17d340f01f8d1</hash>
+<size>55534242</size>
+<sdkver>26</sdkver>
+<targetSdkVersion>37</targetSdkVersion>
+<added>2026-12-30</added>
+<sig>c0fe303d459b444f69c4848bc37d195e</sig>
+</package>
+</application>
+</fdroid>

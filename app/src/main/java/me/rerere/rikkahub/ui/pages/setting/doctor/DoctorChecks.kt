@@ -33,6 +33,7 @@ import me.rerere.rikkahub.subagent.SubAgentProfile
 import me.rerere.rikkahub.workflow.repository.WorkflowRepository
 import me.rerere.rikkahub.browser.BrowserPreferences
 import me.rerere.rikkahub.browser.BrowserToolDefaults
+import me.rerere.rikkahub.utils.appVersionCode
 import java.net.InetAddress
 import java.io.File
 import me.rerere.rikkahub.R
@@ -1748,7 +1749,7 @@ class DoctorChecks(
             id = "diag.app",
             category = DoctorCategory.Diagnostics,
             label = context.getString(R.string.doctor_check_app_build),
-            detail = context.getString(R.string.doctor_detail_app_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.DEBUG),
+            detail = context.getString(R.string.doctor_detail_app_build, BuildConfig.VERSION_NAME, context.appVersionCode.toString(), BuildConfig.DEBUG),
             severity = Severity.INFO,
         ),
         DoctorCheck(

@@ -25,6 +25,7 @@ import okhttp3.Request
 class UpdateChecker(
     private val client: OkHttpClient,
     appScope: AppScope,
+    private val context: Context,
     private val apiUrl: String = BuildConfig.UPDATE_API_URL,
     private val currentVersionName: String = BuildConfig.VERSION_NAME,
 ) {
@@ -60,7 +61,7 @@ class UpdateChecker(
                             .get()
                             .addHeader(
                                 "User-Agent",
-                                "RikkaHub $currentVersionName #${BuildConfig.VERSION_CODE}"
+                                "RikkaHub $currentVersionName #${context.appVersionCode}"
                             )
                             .build()
                     ).await()

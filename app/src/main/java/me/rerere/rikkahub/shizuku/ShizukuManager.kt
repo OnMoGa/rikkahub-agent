@@ -19,6 +19,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import me.rerere.rikkahub.BuildConfig
+import me.rerere.rikkahub.utils.appVersionCode
 import rikka.shizuku.Shizuku
 
 private const val TAG = "ShizukuManager"
@@ -200,7 +201,7 @@ object ShizukuManager {
         .daemon(false)
         .processNameSuffix("shizuku")
         .debuggable(BuildConfig.DEBUG)
-        .version(BuildConfig.VERSION_CODE.toIntOrNull() ?: 1)
+        .version(context.appVersionCode.toInt())
         .also { cachedArgs = it }
 
     /**

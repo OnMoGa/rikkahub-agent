@@ -115,11 +115,11 @@ jobs:
         # dir, which is not persisted between CI runs, and versionCode changes
         # every run anyway - so it can never be reused here; storing it is pure
         # overhead. gradle.properties keeps it enabled for local builds.
-        # --profile: writes a task-timing report (uploaded as an artifact below)
-        # so CI runs double as performance evidence.
         # -PciSkipLintVital: skip the automatic lintVital analysis (~5 min,
         # Gradle profile run #22); it changes nothing in the APK.
-        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache --profile -PciSkipLintVital --stacktrace
+        # -Pkotlin.compiler.execution.strategy=in-process: compile Kotlin inside the
+        # Gradle JVM instead of forking a Kotlin daemon (~5-15s on compiling runs).
+        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache -PciSkipLintVital -Pkotlin.compiler.execution.strategy=in-process --stacktrace
 
       - name: Show ccache stats
         if: always()
@@ -132,15 +132,6 @@ jobs:
           path: |
             app/build/outputs/apk/**/*.apk
           if-no-files-found: error
-
-      # --profile report from the build above; kept for perf analysis.
-      - name: Upload Gradle profile
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-profile
-          path: build/reports/profile/profile-*.html
-          if-no-files-found: ignore
 
       - name: Publish F-Droid repo (Pages branch)
         if: github.ref == 'refs/heads/master'

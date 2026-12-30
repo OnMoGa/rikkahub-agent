@@ -42,6 +42,23 @@ fun Context.readClipboardText(): String {
 }
 
 /**
+ * The app's own versionCode, read from the installed package at runtime instead of a
+ * BuildConfig constant: CI stamps every run with a fresh versionCode, and a per-run
+ * BuildConfig field forces the whole app module (Kotlin/KSP/R8) to rebuild. Keeping it
+ * out of BuildConfig lets the build cache reuse those tasks across runs. PackageManager
+ * reports the same number the manifest carries, so behavior is unchanged.
+ */
+val Context.appVersionCode: Long
+    @Suppress("DEPRECATION")
+    get() = packageManager.getPackageInfo(packageName, 0).let { info ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            info.versionCode.toLong()
+        }
+    }
+
+/**
  * 发起添加群流程
  *
  * @param key 由官网生成的key

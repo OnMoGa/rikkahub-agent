@@ -72,7 +72,12 @@ jobs:
               || echo "::warning::could not install ccache; native build will run without it"
           fi
           if command -v ccache >/dev/null 2>&1; then
+            # CI-hardened: fresh checkouts + runner-image variance otherwise cause
+            # ~0% hits (run #17 hit 0/460 despite a restored cache). Hash the
+            # compiler by content; ignore __DATE__/__TIME__ + include-file stat drift.
             ccache --set-config=max_size=3G
+            ccache --set-config=compiler_check=content
+            ccache --set-config=sloppiness=pch_defines,time_macros,include_file_mtime,include_file_ctime
             ccache --zero-stats
           fi
 

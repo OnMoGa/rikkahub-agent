@@ -73,7 +73,6 @@ jobs:
           fi
           if command -v ccache >/dev/null 2>&1; then
             ccache --set-config=max_size=3G
-            ccache --set-config=basedir="$GITHUB_WORKSPACE"
             ccache --zero-stats
           fi
 

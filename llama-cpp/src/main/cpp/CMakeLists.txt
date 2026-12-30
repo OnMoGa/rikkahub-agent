@@ -1,6 +1,18 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(llamajni CXX)
 
+# Route compiles through ccache when the binary is on PATH so CI reuses llama.cpp
+# object files across runs instead of recompiling the whole tree from scratch every
+# time (AGP's externalNativeBuild tasks are not cacheable by Gradle). find_program
+# keeps this a no-op where ccache is absent - CMake hard-errors if a compiler
+# launcher names a program that does not exist, so an unconditional launcher would
+# break every machine without ccache.
+find_program(CCACHE_PROGRAM ccache)
+if(CCACHE_PROGRAM)
+    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 

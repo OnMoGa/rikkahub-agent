@@ -35,6 +35,17 @@ jobs:
         with:
           submodules: recursive
 
+      # `bun install --frozen-lockfile` re-runs on every fresh checkout and
+      # re-downloads the whole tree; with node_modules cached it degrades to a
+      # fast verification pass. Keyed on the manifests that drive the install.
+      - name: Cache web-ui dependencies
+        uses: actions/cache@v4
+        with:
+          path: web-ui/node_modules
+          key: web-ui-${{ runner.os }}-${{ hashFiles('web-ui/package.json', 'web-ui/pnpm-lock.yaml', 'web-ui/pnpm-workspace.yaml') }}
+          restore-keys: |
+            web-ui-${{ runner.os }}-
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -100,7 +111,11 @@ jobs:
           } > local.properties
 
       - name: Build release APKs
-        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --stacktrace
+        # --no-configuration-cache: the config cache lives in the project .gradle/
+        # dir, which is not persisted between CI runs, and versionCode changes
+        # every run anyway - so it can never be reused here; storing it is pure
+        # overhead. gradle.properties keeps it enabled for local builds.
+        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache --stacktrace
 
       - name: Show ccache stats
         if: always()

@@ -110,16 +110,28 @@ jobs:
             echo "keyPassword=android"
           } > local.properties
 
+      # versionCode from the commit timestamp, not GITHUB_RUN_NUMBER: same sha
+      # -> same versionCode -> the app module's BuildConfig/manifest inputs are
+      # identical across reruns, so Kotlin/KSP/R8 stay build-cache stable (a
+      # run-number-derived code busted them every run; measured in #25/#26).
+      # Monotonic on linear history (committer date); two commits within the
+      # same minute would collide - acceptable for a nightly fork.
+      - name: Derive versionCode
+        run: |
+          VERSION_CODE=$((VERSION_CODE_BASE + ( $(git log -1 --format=%ct) - 1735689600 ) / 60 ))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "derived versionCode=$VERSION_CODE from committer timestamp $(git log -1 --format=%ct)"
+
       - name: Build release APKs
         # --no-configuration-cache: the config cache lives in the project .gradle/
-        # dir, which is not persisted between CI runs, and versionCode changes
-        # every run anyway - so it can never be reused here; storing it is pure
-        # overhead. gradle.properties keeps it enabled for local builds.
+        # dir, which is not persisted between CI runs - so it can never be
+        # reused here; storing it is pure overhead. gradle.properties keeps it
+        # enabled for local builds.
         # -PciSkipLintVital: skip the automatic lintVital analysis (~5 min,
         # Gradle profile run #22); it changes nothing in the APK.
         # -Pkotlin.compiler.execution.strategy=in-process: compile Kotlin inside the
         # Gradle JVM instead of forking a Kotlin daemon (~5-15s on compiling runs).
-        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache -PciSkipLintVital -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+        run: ./gradlew assembleRelease -PrikkahubVersionCode=$VERSION_CODE --no-daemon --no-configuration-cache -PciSkipLintVital -Pkotlin.compiler.execution.strategy=in-process --stacktrace
 
       - name: Show ccache stats
         if: always()
@@ -146,7 +158,8 @@ jobs:
           if [ "$SIZE" -gt 99000000 ]; then echo "::error::arm64 release APK is ${SIZE} bytes - GitHub Pages rejects files over 100 MB"; exit 1; fi
           HASH=$(sha256sum "$APK_ABS" | cut -d' ' -f1)
           VERSION_NAME=$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
-          VERSION_CODE=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
+          # VERSION_CODE comes from the "Derive versionCode" step via env, so
+          # published metadata always matches the APK that was just built.
           NOW_MS=$(date +%s%3N)
 
           DER=$(mktemp)

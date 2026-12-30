@@ -134,7 +134,7 @@ jobs:
           cd "$FDROID_REPO_PATH"
           jar cf index-v1.jar index-v1.json
           jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android \
-            -keypass android -alias androiddebugkey \
+            -keypass android \
             -digestalg SHA-256 -sigalg SHA256withRSA \
             index-v1.jar androiddebugkey
           unzip -t index-v1.jar > /dev/null

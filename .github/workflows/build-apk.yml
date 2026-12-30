@@ -15,7 +15,11 @@ concurrency:
 env:
   FDROID_BRANCH: fdroid-repo
   FDROID_REPO_PATH: fdroid/repo
-  FDROID_REPO_ADDRESS: https://onmoga.github.io/rikkahub-agent/fdroid/repo
+  # raw.githubusercontent.com instead of GitHub Pages: F-Droid Basic 2.0.3 has a bug
+  # (fdroidclient#3496) where HEAD requests to GitHub Pages answers carrying
+  # content-encoding: gzip + content-length but no body crash the updater with
+  # ClosedByteChannelException, breaking repo updates. raw URLs 404 cleanly.
+  FDROID_REPO_ADDRESS: https://raw.githubusercontent.com/OnMoGa/rikkahub-agent/fdroid-repo/fdroid/repo
   VERSION_CODE_BASE: 187000
 
 jobs:

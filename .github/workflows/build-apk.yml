@@ -13,8 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FDROID_BASE_URL: https://onmoga.github.io/rikkahub-agent
   FDROID_BRANCH: fdroid-repo
+  FDROID_REPO_PATH: fdroid/repo
+  FDROID_REPO_ADDRESS: https://onmoga.github.io/rikkahub-agent/fdroid/repo
   VERSION_CODE_BASE: 187000
 
 jobs:
@@ -81,34 +82,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
-          if [ ! -f "$APK" ]; then echo "::error::release APK not found at $APK"; exit 1; fi
-          APK_ABS=$(realpath "$APK")
+          APK_ABS=$(realpath app/build/outputs/apk/release/app-arm64-v8a-release.apk 2>/dev/null || true)
+          if [ -z "$APK_ABS" ] || [ ! -f "$APK_ABS" ]; then echo "::error::release APK not found"; exit 1; fi
           if [ ! -f "$HOME/.android/debug.keystore" ]; then echo "::error::keystore missing (secret RIKKAHUB_KEYSTORE_B64 not set)"; exit 1; fi
-          SIZE=$(stat -c%s "$APK")
-          if [ "$SIZE" -gt 99000000 ]; then
-            echo "::error::arm64 release APK is ${SIZE} bytes - GitHub Pages rejects files over 100 MB"
-            exit 1
-          fi
-          HASH=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK_ABS")
+          if [ "$SIZE" -gt 99000000 ]; then echo "::error::arm64 release APK is ${SIZE} bytes - GitHub Pages rejects files over 100 MB"; exit 1; fi
+          HASH=$(sha256sum "$APK_ABS" | cut -d' ' -f1)
           VERSION_NAME=$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
           VERSION_CODE=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
-          TODAY=$(date +%F)
-          EPOCH=$(date +%s)
-          APK_NAME="rikkahub-arm64.apk"
+          NOW_MS=$(date +%s%3N)
 
           DER=$(mktemp)
           keytool -exportcert -alias androiddebugkey -keystore "$HOME/.android/debug.keystore" -storepass android 2>/dev/null > "$DER"
-          PUBKEY=$(od -A n -t x1 -v "$DER" | tr -d ' \n')
-          SIG=$(md5sum "$DER" | cut -d' ' -f1)
+          SIG_MD5=$(md5sum "$DER" | cut -d' ' -f1)
+          SIGNER_SHA256=$(sha256sum "$DER" | cut -d' ' -f1)
 
           TMP_ICON=$(mktemp -d)
-          unzip -o -j "$APK" 'res/*ic_launcher*.png' -d "$TMP_ICON" >/dev/null 2>&1 || true
+          unzip -o -j "$APK_ABS" 'res/*ic_launcher*.png' -d "$TMP_ICON" >/dev/null 2>&1 || true
           ICON=$(ls -S "$TMP_ICON"/*.png 2>/dev/null | head -1 || true)
           if [ -z "$ICON" ]; then
             ICON=$(ls -S "$GITHUB_WORKSPACE"/app/src/main/res/mipmap-*/ic_launcher*.png 2>/dev/null | head -1 || true)
           fi
-          if [ -n "$ICON" ]; then ICON=$(realpath "$ICON"); fi
+          if [ -z "$ICON" ]; then echo "::error::no launcher icon found"; exit 1; fi
 
           WORK=$(mktemp -d)
           REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
@@ -123,50 +118,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          cp "$APK_ABS" "$APK_NAME"
-          if [ -n "$ICON" ]; then cp "$ICON" icon.png; fi
+          # remove legacy root-level files from earlier attempts
+          rm -f repo.xml index.xml icon.png rikkahub-arm64.apk
+          git rm -q --cached repo.xml index.xml icon.png rikkahub-arm64.apk 2>/dev/null || true
 
-          REPO_ELEMENT="<repo name=\"RikkaHub Agent Nightly\" icon=\"icon.png\" pubkey=\"$PUBKEY\" timestamp=\"$EPOCH\" url=\"$FDROID_BASE_URL\" version=\"20002\"><description>Nightly CI builds of RikkaHub Agent (arm64). Unofficial personal repo, signed with a self-made key.</description></repo>"
+          mkdir -p "$FDROID_REPO_PATH/icons"
+          cp "$APK_ABS" "$FDROID_REPO_PATH/rikkahub-arm64.apk"
+          cp "$ICON" "$FDROID_REPO_PATH/icons/icon.png"
 
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<fdroid>\n%s\n</fdroid>\n' "$REPO_ELEMENT" > repo.xml
-
-          cat > index.xml <<EOF
-          <?xml version="1.0" encoding="utf-8"?>
-          <fdroid>
-          $REPO_ELEMENT
-          <application id="excp.rikkahub">
-          <id>excp.rikkahub</id>
-          <added>2026-12-30</added>
-          <lastupdated>$TODAY</lastupdated>
-          <name>RikkaHub Agent (nightly)</name>
-          <summary>On-device AI agent fork of RikkaHub - nightly CI build (arm64)</summary>
-          <icon>icon.png</icon>
-          <desc>Nightly automated build of RikkaHub Agent: a fork of RikkaHub that turns the Android LLM chat client into an on-device agent with 80+ device tools, AI-authored workflows, scheduled jobs and more. Unofficial personal repo for easy self-update via F-Droid.</desc>
-          <license>AGPL-3.0-only</license>
-          <categories>Internet</categories>
-          <web>https://github.com/OnMoGa/rikkahub-agent</web>
-          <source>https://github.com/OnMoGa/rikkahub-agent</source>
-          <tracker>https://github.com/OnMoGa/rikkahub-agent/issues</tracker>
-          <package>
-          <version>$VERSION_NAME</version>
-          <versioncode>$VERSION_CODE</versioncode>
-          <apkname>$APK_NAME</apkname>
-          <hash type="sha256">$HASH</hash>
-          <size>$SIZE</size>
-          <sdkver>26</sdkver>
-          <targetSdkVersion>37</targetSdkVersion>
-          <added>$TODAY</added>
-          <sig>$SIG</sig>
-          </package>
-          </application>
-          </fdroid>
+          cat > "$FDROID_REPO_PATH/index-v1.json" <<EOF
+          {"repo":{"timestamp":${NOW_MS},"version":20002,"name":"RikkaHub Agent Nightly","icon":"icon.png","address":"${FDROID_REPO_ADDRESS}","description":"Nightly CI builds of RikkaHub Agent (arm64). Unofficial personal repo, signed with a self-made key."},"requests":{"install":[],"uninstall":[]},"apps":[{"packageName":"excp.rikkahub","name":"RikkaHub Agent (nightly)","summary":"On-device AI agent fork of RikkaHub - nightly CI build (arm64)","description":"Nightly automated build of RikkaHub Agent: a fork of RikkaHub that turns the Android LLM chat client into an on-device agent with 80+ device tools, AI-authored workflows, scheduled jobs and more. Unofficial personal repo for easy self-update via F-Droid.","license":"AGPL-3.0-only","categories":["Internet"],"webSite":"https://github.com/OnMoGa/rikkahub-agent","sourceCode":"https://github.com/OnMoGa/rikkahub-agent","issueTracker":"https://github.com/OnMoGa/rikkahub-agent/issues","added":1798502400000,"lastUpdated":${NOW_MS},"icon":"icon.png","suggestedVersionName":"${VERSION_NAME}","suggestedVersionCode":"${VERSION_CODE}"}],"packages":{"excp.rikkahub":[{"added":${NOW_MS},"apkName":"rikkahub-arm64.apk","hash":"${HASH}","hashType":"sha256","minSdkVersion":26,"targetSdkVersion":37,"packageName":"excp.rikkahub","sig":"${SIG_MD5}","signer":"${SIGNER_SHA256}","size":${SIZE},"versionCode":${VERSION_CODE},"versionName":"${VERSION_NAME}"}]}}
           EOF
+          python3 -m json.tool "$FDROID_REPO_PATH/index-v1.json" > /dev/null
+
+          cd "$FDROID_REPO_PATH"
+          jar cf index-v1.jar index-v1.json
+          jarsigner -keystore "$HOME/.android/debug.keystore" -storepass android \
+            -keypass android -alias androiddebugkey \
+            -digestalg SHA-256 -sigalg SHA256withRSA \
+            index-v1.jar androiddebugkey
+          unzip -t index-v1.jar > /dev/null
+          jarsigner -verify index-v1.jar
+          rm index-v1.json
+          cd "$WORK/repo"
 
           git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to publish"
-            exit 0
-          fi
+          if git diff --cached --quiet; then echo "No changes to publish"; exit 0; fi
           git commit --quiet -m "chore(fdroid): publish build #$GITHUB_RUN_NUMBER (versionCode $VERSION_CODE)"
           git push --quiet origin "$FDROID_BRANCH"
-          echo "::notice::F-Droid repo updated at $FDROID_BASE_URL (versionCode $VERSION_CODE)"
+          echo "::notice::F-Droid repo published at $FDROID_REPO_ADDRESS (versionCode $VERSION_CODE)"

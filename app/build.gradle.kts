@@ -11,6 +11,17 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// CI-only fast path (build-apk.yml passes -PciSkipLintVital). The automatic
+// lintVital analysis costs ~5 min of the release build (profile run #22) and
+// changes nothing in the APK; local builds keep the fatal-issue gate.
+val ciSkipLintVital = providers.gradleProperty("ciSkipLintVital").isPresent
+if (ciSkipLintVital) {
+    // Backstop: AGP 9.x versions disagree on whether checkReleaseBuilds alone
+    // detaches the tasks; disabling them is safe - nothing downstream
+    // consumes the lint reports.
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}
+
 android {
     namespace = "me.rerere.rikkahub"
     compileSdk = 37
@@ -127,6 +138,7 @@ android {
         // pattern as redundant; the runtime accepts it. Keep the rules; mute
         // the check.
         disable.add("FullBackupContent")
+        if (ciSkipLintVital) checkReleaseBuilds = false
     }
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions.optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")

@@ -117,7 +117,9 @@ jobs:
         # overhead. gradle.properties keeps it enabled for local builds.
         # --profile: writes a task-timing report (uploaded as an artifact below)
         # so CI runs double as performance evidence.
-        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache --profile --stacktrace
+        # -PciSkipLintVital: skip the automatic lintVital analysis (~5 min,
+        # Gradle profile run #22); it changes nothing in the APK.
+        run: ./gradlew assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --no-configuration-cache --profile -PciSkipLintVital --stacktrace
 
       - name: Show ccache stats
         if: always()

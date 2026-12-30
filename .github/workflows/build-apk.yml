@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build APK + publish F-Droid repo
 
 on:
   workflow_dispatch:
@@ -6,11 +6,16 @@ on:
     branches: [master]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  FDROID_BASE_URL: https://onmoga.github.io/rikkahub-agent
+  FDROID_BRANCH: fdroid-repo
+  VERSION_CODE_BASE: 187000
 
 jobs:
   build:
@@ -41,8 +46,26 @@ jobs:
       - name: Setup Gradle (with caching)
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Set up signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RIKKAHUB_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::RIKKAHUB_KEYSTORE_B64 secret missing - release will be unsigned and F-Droid publish will fail"
+            exit 0
+          fi
+          mkdir -p "$HOME/.android"
+          echo "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rikkahub.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/rikkahub.jks"
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+          } > local.properties
+
+      - name: Build debug + release APKs
+        run: ./gradlew assembleDebug assembleRelease -PrikkahubVersionCode=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER)) --no-daemon --stacktrace
 
       - name: Upload debug APKs
         uses: actions/upload-artifact@v4
@@ -51,3 +74,97 @@ jobs:
           path: |
             app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish F-Droid repo (Pages branch)
+        if: github.ref == 'refs/heads/master'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+          if [ ! -f "$APK" ]; then echo "::error::release APK not found at $APK"; exit 1; fi
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then echo "::error::keystore missing (secret RIKKAHUB_KEYSTORE_B64 not set)"; exit 1; fi
+          SIZE=$(stat -c%s "$APK")
+          if [ "$SIZE" -gt 99000000 ]; then
+            echo "::error::arm64 release APK is ${SIZE} bytes - GitHub Pages rejects files over 100 MB"
+            exit 1
+          fi
+          HASH=$(sha256sum "$APK" | cut -d' ' -f1)
+          VERSION_NAME=$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          VERSION_CODE=$((VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
+          TODAY=$(date +%F)
+          EPOCH=$(date +%s)
+          APK_NAME="rikkahub-arm64.apk"
+
+          DER=$(mktemp)
+          keytool -exportcert -alias androiddebugkey -keystore "$HOME/.android/debug.keystore" -storepass android 2>/dev/null > "$DER"
+          PUBKEY=$(od -A n -t x1 -v "$DER" | tr -d ' \n')
+          SIG=$(md5sum "$DER" | cut -d' ' -f1)
+
+          TMP_ICON=$(mktemp -d)
+          unzip -o -j "$APK" 'res/*ic_launcher*.png' -d "$TMP_ICON" >/dev/null 2>&1 || true
+          ICON=$(ls -S "$TMP_ICON"/*.png 2>/dev/null | head -1 || true)
+          if [ -z "$ICON" ]; then
+            ICON=$(ls app/src/main/res/mipmap-*/ic_launcher*.png 2>/dev/null | head -1 || true)
+          fi
+
+          WORK=$(mktemp -d)
+          REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$REPO_URL" "$FDROID_BRANCH" >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch "$FDROID_BRANCH" "$REPO_URL" "$WORK/repo"
+          else
+            mkdir -p "$WORK/repo"
+            git -C "$WORK/repo" init --quiet --initial-branch="$FDROID_BRANCH"
+            git -C "$WORK/repo" remote add origin "$REPO_URL"
+          fi
+          cd "$WORK/repo"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          cp "$APK" "$APK_NAME"
+          if [ -n "$ICON" ]; then cp "$ICON" icon.png; fi
+
+          REPO_ELEMENT="<repo name=\"RikkaHub Agent Nightly\" icon=\"icon.png\" pubkey=\"$PUBKEY\" timestamp=\"$EPOCH\" url=\"$FDROID_BASE_URL\" version=\"20002\"><description>Nightly CI builds of RikkaHub Agent (arm64). Unofficial personal repo, signed with a self-made key.</description></repo>"
+
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<fdroid>\n%s\n</fdroid>\n' "$REPO_ELEMENT" > repo.xml
+
+          cat > index.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <fdroid>
+          $REPO_ELEMENT
+          <application id="excp.rikkahub">
+          <id>excp.rikkahub</id>
+          <added>2026-12-30</added>
+          <lastupdated>$TODAY</lastupdated>
+          <name>RikkaHub Agent (nightly)</name>
+          <summary>On-device AI agent fork of RikkaHub - nightly CI build (arm64)</summary>
+          <icon>icon.png</icon>
+          <desc>Nightly automated build of RikkaHub Agent: a fork of RikkaHub that turns the Android LLM chat client into an on-device agent with 80+ device tools, AI-authored workflows, scheduled jobs and more. Unofficial personal repo for easy self-update via F-Droid.</desc>
+          <license>AGPL-3.0-only</license>
+          <categories>Internet</categories>
+          <web>https://github.com/OnMoGa/rikkahub-agent</web>
+          <source>https://github.com/OnMoGa/rikkahub-agent</source>
+          <tracker>https://github.com/OnMoGa/rikkahub-agent/issues</tracker>
+          <package>
+          <version>$VERSION_NAME</version>
+          <versioncode>$VERSION_CODE</versioncode>
+          <apkname>$APK_NAME</apkname>
+          <hash type="sha256">$HASH</hash>
+          <size>$SIZE</size>
+          <sdkver>26</sdkver>
+          <targetSdkVersion>37</targetSdkVersion>
+          <added>$TODAY</added>
+          <sig>$SIG</sig>
+          </package>
+          </application>
+          </fdroid>
+          EOF
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+            exit 0
+          fi
+          git commit --quiet -m "chore(fdroid): publish build #$GITHUB_RUN_NUMBER (versionCode $VERSION_CODE)"
+          git push --quiet origin "$FDROID_BRANCH"
+          echo "::notice::F-Droid repo updated at $FDROID_BASE_URL (versionCode $VERSION_CODE)"

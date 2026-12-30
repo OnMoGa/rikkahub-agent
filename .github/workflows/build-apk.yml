@@ -106,8 +106,9 @@ jobs:
           unzip -o -j "$APK" 'res/*ic_launcher*.png' -d "$TMP_ICON" >/dev/null 2>&1 || true
           ICON=$(ls -S "$TMP_ICON"/*.png 2>/dev/null | head -1 || true)
           if [ -z "$ICON" ]; then
-            ICON=$(ls app/src/main/res/mipmap-*/ic_launcher*.png 2>/dev/null | head -1 || true)
+            ICON=$(ls -S "$GITHUB_WORKSPACE"/app/src/main/res/mipmap-*/ic_launcher*.png 2>/dev/null | head -1 || true)
           fi
+          if [ -n "$ICON" ]; then ICON=$(realpath "$ICON"); fi
 
           WORK=$(mktemp -d)
           REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"

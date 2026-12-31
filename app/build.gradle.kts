@@ -22,6 +22,12 @@ if (ciSkipLintVital) {
     tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
 }
 
+// CI-only: disable R8 minification/shrinking (build-apk.yml passes
+// -PciDisableMinify). This project is open source, so obfuscation buys
+// nothing, and R8 costs ~5 min of every CI build (profile runs #22/#23).
+// Local release builds keep minification - the property is CI-only.
+val ciDisableMinify = providers.gradleProperty("ciDisableMinify").isPresent
+
 android {
     namespace = "me.rerere.rikkahub"
     compileSdk = 37
@@ -91,7 +97,7 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             optimization {
-                enable = true
+                enable = !ciDisableMinify
             }
             buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
             buildConfigField("String", "UPDATE_API_URL", "\"\"")

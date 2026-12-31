@@ -129,9 +129,13 @@ jobs:
         # enabled for local builds.
         # -PciSkipLintVital: skip the automatic lintVital analysis (~5 min,
         # Gradle profile run #22); it changes nothing in the APK.
+        # -PciDisableMinify: skip R8 minification/shrinking (~4-5 min, profile
+        # runs #22/#23). Open-source project - obfuscation buys nothing here;
+        # the unminified arm64 APK is expected to stay under the 99 MB publish
+        # guard (minified: 53 MiB; R8 only affects DEX/resources, not native libs).
         # -Pkotlin.compiler.execution.strategy=in-process: compile Kotlin inside the
         # Gradle JVM instead of forking a Kotlin daemon (~5-15s on compiling runs).
-        run: ./gradlew assembleRelease -PrikkahubVersionCode=$VERSION_CODE --no-daemon --no-configuration-cache -PciSkipLintVital -Pkotlin.compiler.execution.strategy=in-process --stacktrace
+        run: ./gradlew assembleRelease -PrikkahubVersionCode=$VERSION_CODE --no-daemon --no-configuration-cache -PciSkipLintVital -PciDisableMinify -Pkotlin.compiler.execution.strategy=in-process --stacktrace
 
       - name: Show ccache stats
         if: always()

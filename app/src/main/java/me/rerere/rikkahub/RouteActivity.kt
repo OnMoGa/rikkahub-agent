@@ -65,6 +65,7 @@ import me.rerere.rikkahub.data.db.DatabaseMigrationTracker
 import me.rerere.rikkahub.data.db.MigrationState
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
+import me.rerere.rikkahub.assist.AssistRoute
 import me.rerere.rikkahub.ui.activity.SafeModeActivity
 import me.rerere.rikkahub.ui.components.ui.TTSController
 import me.rerere.rikkahub.ui.context.LocalNavController
@@ -139,6 +140,7 @@ import me.rerere.rikkahub.ui.pages.webview.WebViewPage
 import me.rerere.rikkahub.ui.theme.LocalDarkMode
 import me.rerere.rikkahub.ui.theme.RikkahubTheme
 import me.rerere.rikkahub.utils.CrashHandler
+import me.rerere.rikkahub.utils.base64Encode
 import me.rerere.rikkahub.utils.openUsageAccessSettings
 import me.rerere.rikkahub.utils.resolveInitialChatStack
 import okhttp3.OkHttpClient
@@ -250,6 +252,17 @@ class RouteActivity : ComponentActivity() {
             Intent.ACTION_PROCESS_TEXT -> Screen.ShareHandler(
                 text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty(),
             )
+            AssistRoute.ACTION_ASSIST_CHAT -> {
+                // Digital assistant gesture handoff (see AssistRoute): a fresh chat carrying
+                // the spoken transcript, optionally sent immediately instead of prefilled.
+                intent.removeExtra(AssistRoute.EXTRA_TRANSCRIPT)
+                intent.removeExtra(AssistRoute.EXTRA_AUTO_SEND)
+                Screen.Chat(
+                    id = Uuid.random().toString(),
+                    text = intent.getStringExtra(AssistRoute.EXTRA_TRANSCRIPT)?.base64Encode(),
+                    autoSend = intent.getBooleanExtra(AssistRoute.EXTRA_AUTO_SEND, false),
+                )
+            }
             else -> intent.getStringExtra("conversationId")?.let { Screen.Chat(it) }
         }
         if (destination != null && backStack.lastOrNull() != destination) {
@@ -356,7 +369,8 @@ class RouteActivity : ComponentActivity() {
                                     id = Uuid.parse(key.id),
                                     text = key.text,
                                     files = key.files.map { it.toUri() },
-                                    nodeId = key.nodeId?.let { Uuid.parse(it) }
+                                    nodeId = key.nodeId?.let { Uuid.parse(it) },
+                                    autoSend = key.autoSend,
                                 )
                             }
 
@@ -684,7 +698,9 @@ sealed interface Screen : NavKey {
         val id: String,
         val text: String? = null,
         val files: List<String> = emptyList(),
-        val nodeId: String? = null
+        val nodeId: String? = null,
+        /** Digital assistant handoff: send [text] immediately instead of only prefilled. */
+        val autoSend: Boolean = false,
     ) : Screen
 
     @Serializable

@@ -89,7 +89,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @Composable
-fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
+fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, autoSend: Boolean = false) {
     val vm: ChatVM = koinViewModel(
         parameters = {
             parametersOf(id.toString())
@@ -143,6 +143,9 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
 
     val inputState = vm.inputState
 
+    // Saveable so a process-death restore of an auto-send chat can't re-send the same utterance.
+    var autoSendConsumed by rememberSaveable { mutableStateOf(false) }
+
     // 初始化输入状态（处理传入的 files 和 text 参数）
     LaunchedEffect(files, text) {
         if (files.isNotEmpty()) {
@@ -167,6 +170,13 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         text?.base64Decode()?.let { decodedText ->
             if (decodedText.isNotEmpty()) {
                 inputState.setMessageText(decodedText)
+                if (autoSend && !autoSendConsumed) {
+                    // Digital assistant handoff: deliver the transcript like the send button
+                    // would — send once, then clear the input bar.
+                    autoSendConsumed = true
+                    vm.handleMessageSend(listOf(UIMessagePart.Text(decodedText)))
+                    inputState.clearInput()
+                }
             }
         }
     }

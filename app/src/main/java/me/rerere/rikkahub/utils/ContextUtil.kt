@@ -3,6 +3,7 @@ package me.rerere.rikkahub.utils
 import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
+import android.app.role.RoleManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.ContextWrapper
@@ -128,6 +129,37 @@ fun Context.openUsageAccessSettings() {
         })
     }.onFailure {
         Log.e(TAG, "openUsageAccessSettings failed", it)
+    }
+}
+
+/**
+ * Whether this app currently holds the exclusive ASSISTANT role (the system's
+ * "default digital assistant app"). Null below API 29, where RoleManager does not exist.
+ */
+fun Context.isDefaultDigitalAssistant(): Boolean? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    return runCatching {
+        getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT)
+    }.getOrNull()
+}
+
+/**
+ * Open the system "default digital assistant app" picker so the user can make this app
+ * the default assistant. The ASSISTANT role is not requestable programmatically (AOSP
+ * roles.xml: requestable="false"), so this deep link is the only path.
+ * ACTION_VOICE_INPUT_SETTINGS was verified to open the right screen on Android 17;
+ * ACTION_MANAGE_DEFAULT_APPS_SETTINGS is the fallback for older builds/OEMs.
+ */
+fun Context.openDigitalAssistantSettings() {
+    runCatching {
+        startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+    }.onFailure {
+        Log.w(TAG, "openDigitalAssistantSettings: voice input settings unavailable, falling back", it)
+        runCatching {
+            startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        }.onFailure { e ->
+            Log.e(TAG, "openDigitalAssistantSettings failed", e)
+        }
     }
 }
 

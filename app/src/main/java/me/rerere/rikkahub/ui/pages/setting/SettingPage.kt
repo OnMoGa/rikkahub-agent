@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -41,6 +42,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.AiMagic
@@ -63,6 +67,7 @@ import me.rerere.hugeicons.stroke.InLove
 import me.rerere.hugeicons.stroke.LookTop
 import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.Megaphone01
+import me.rerere.hugeicons.stroke.Mic01
 import me.rerere.hugeicons.stroke.Package
 import me.rerere.hugeicons.stroke.Connect
 import me.rerere.hugeicons.stroke.Robot01
@@ -89,7 +94,9 @@ import me.rerere.rikkahub.ui.context.Navigator
 import me.rerere.rikkahub.ui.hooks.rememberColorMode
 import me.rerere.rikkahub.ui.theme.ColorMode
 import me.rerere.rikkahub.ui.theme.CustomColors
+import me.rerere.rikkahub.utils.isDefaultDigitalAssistant
 import me.rerere.rikkahub.utils.joinQQGroup
+import me.rerere.rikkahub.utils.openDigitalAssistantSettings
 import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.plus
 import me.rerere.rikkahub.utils.writeClipboardText
@@ -178,6 +185,8 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
             item("generalSettings") {
                 var colorMode by rememberColorMode()
+                val context = LocalContext.current
+                val assistantRoleHeld = rememberAssistantRoleHeld()
                 val selectedColorModeText = when (colorMode) {
                     ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
                     ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
@@ -225,6 +234,22 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         leadingContent = { Icon(HugeIcons.LookTop, null) },
                         supportingContent = { Text(stringResource(R.string.setting_page_assistant_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_assistant)) },
+                    )
+                    // Deliberately absent from SettingsSearchIndex: this row opens system
+                    // settings rather than an in-app Screen, so there is no route to index.
+                    item(
+                        onClick = { context.openDigitalAssistantSettings() },
+                        leadingContent = { Icon(HugeIcons.Mic01, null) },
+                        supportingContent = {
+                            Text(
+                                when (assistantRoleHeld) {
+                                    true -> stringResource(R.string.setting_page_digital_assistant_held)
+                                    false -> stringResource(R.string.setting_page_digital_assistant_not_held)
+                                    null -> stringResource(R.string.setting_page_digital_assistant_unsupported)
+                                }
+                            )
+                        },
+                        headlineContent = { Text(stringResource(R.string.setting_page_digital_assistant)) },
                     )
                     item(
                         onClick = { navController.navigate(Screen.Extensions) },
@@ -478,6 +503,28 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             }
         }
     }
+}
+
+/**
+ * Live state of the ASSISTANT role for the "Digital assistant" row: true when this app is
+ * the device's default assistant, false when it isn't, null below API 29 (no RoleManager).
+ * Re-checked on every ON_RESUME so the row reflects changes made in the system picker.
+ */
+@Composable
+private fun rememberAssistantRoleHeld(): Boolean? {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var held by remember { mutableStateOf(context.isDefaultDigitalAssistant()) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                held = context.isDefaultDigitalAssistant()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return held
 }
 
 @Composable

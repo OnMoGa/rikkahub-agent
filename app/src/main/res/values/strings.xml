@@ -819,6 +819,10 @@
   <string name="setting_page_about_desc">About this app</string>
   <string name="setting_page_assistant">Assistant</string>
   <string name="setting_page_assistant_desc">Set up personalized assistants (agents)</string>
+  <string name="setting_page_digital_assistant">Digital assistant</string>
+  <string name="setting_page_digital_assistant_held">Your default assistant on this device</string>
+  <string name="setting_page_digital_assistant_not_held">Not the default assistant yet. Tap to choose it in system settings.</string>
+  <string name="setting_page_digital_assistant_unsupported">Tap to open your device\'s assistant settings</string>
   <string name="setting_page_built_in_tools">Built-in Tools</string>
   <string name="setting_page_built_in_tools_desc">Select built-in tools supported by the model. These tools are directly provided by the API without requiring app support. Currently, this feature is only supported by the official Gemini API.</string>
   <string name="setting_page_built_in_tools_image_generation">Image Generation</string>

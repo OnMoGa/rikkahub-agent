@@ -767,6 +767,10 @@
   <string name="setting_page_about_desc">關於本APP</string>
   <string name="setting_page_assistant">助手</string>
   <string name="setting_page_assistant_desc">設定個性化助手 (智能體)</string>
+  <string name="setting_page_digital_assistant">數位助理</string>
+  <string name="setting_page_digital_assistant_held">本裝置的預設助理</string>
+  <string name="setting_page_digital_assistant_not_held">尚未設為預設助理。點按後在系統設定中選擇。</string>
+  <string name="setting_page_digital_assistant_unsupported">點按開啟裝置的助理設定</string>
   <string name="setting_page_built_in_tools">內置工具</string>
   <string name="setting_page_built_in_tools_desc">選擇模型支援的內置工具，這些工具直接由API內置，無需APP提供，目前此功能僅支援Gemini官方API。</string>
   <string name="setting_page_built_in_tools_image_generation">圖像生成</string>

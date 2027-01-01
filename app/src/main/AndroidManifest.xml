@@ -334,6 +334,43 @@
       </intent-filter>
     </activity-alias>
 
+    <!--
+      Default-assistant VoiceInteractionService stack. Qualifies the app through
+      the ASSISTANT role's service path (roles.xml: BIND_VOICE_INTERACTION +
+      android.voice_interaction metadata + supportsAssist) and covers keyguard
+      launches, which the ASSIST activity filter cannot reach. The session
+      forwards every trigger to AssistActivity; the recognition service is a
+      deliberate stub - the metadata parser requires the entry, but transcription
+      goes through the app's configured ASR provider.
+    -->
+    <service
+      android:name=".assist.AssistVoiceInteractionService"
+      android:exported="true"
+      android:permission="android.permission.BIND_VOICE_INTERACTION">
+      <intent-filter>
+        <action android:name="android.service.voice.VoiceInteractionService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.voice_interaction"
+        android:resource="@xml/voice_interaction_service" />
+    </service>
+    <service
+      android:name=".assist.AssistVoiceInteractionSessionService"
+      android:exported="true"
+      android:permission="android.permission.BIND_VOICE_INTERACTION" />
+    <service
+      android:name=".assist.AssistRecognitionService"
+      android:exported="true"
+      android:permission="android.permission.BIND_VOICE_INTERACTION">
+      <intent-filter>
+        <action android:name="android.speech.RecognitionService" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <meta-data
+        android:name="android.speech"
+        android:resource="@xml/recognition_service" />
+    </service>
+
     <service
       android:name=".service.TelegramBotService"
       android:exported="false"

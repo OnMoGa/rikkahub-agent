@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    VoiceInteractionService metadata, parsed by the framework while this app holds the
+    ASSISTANT role. supportsAssist is required by the role definition (roles.xml); the
+    session and recognition services must be declared components of this app.
+-->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="me.rerere.rikkahub.assist.AssistVoiceInteractionSessionService"
+    android:recognitionService="me.rerere.rikkahub.assist.AssistRecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true"
+    android:settingsActivity="me.rerere.rikkahub.RouteActivity" />

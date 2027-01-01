@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RecognitionService metadata referenced from the manifest (android.speech). -->
+<recognition-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="me.rerere.rikkahub.RouteActivity" />

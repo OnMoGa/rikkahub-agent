@@ -300,6 +300,40 @@
       </intent-filter>
     </receiver>
 
+    <!-- Digital assistant gesture entry point. The ASSIST + DEFAULT filter is what makes
+         this app a candidate for the exclusive android.app.role.ASSISTANT role (AOSP
+         PermissionController roles.xml); the user picks it under Settings → Default
+         digital assistant app (the role is not requestable programmatically). Translucent +
+         noHistory + own task affinity so the listening overlay appears over whatever app the
+         gesture fired in and never lingers in recents — Home Assistant's AssistActivity
+         shape. Verified on Pixel/Android 17: power long-press and the assistant gesture
+         route to third-party assistants fine; the headset button is still hijacked by the
+         Google app on some builds (home-assistant/android#7834), hence the VOICE_COMMAND
+         alias below as best-effort coverage. -->
+    <activity
+      android:name=".assist.AssistActivity"
+      android:configChanges="keyboardHidden|orientation|screenSize|uiMode|screenLayout|smallestScreenSize|density"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:launchMode="singleTask"
+      android:noHistory="true"
+      android:taskAffinity=".assist"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.intent.action.ASSIST" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+    <activity-alias
+      android:name=".assist.VoiceCommandIntentActivity"
+      android:targetActivity=".assist.AssistActivity"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VOICE_COMMAND" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity-alias>
+
     <service
       android:name=".service.TelegramBotService"
       android:exported="false"

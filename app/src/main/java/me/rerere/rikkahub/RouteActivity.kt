@@ -155,6 +155,7 @@ class RouteActivity : ComponentActivity() {
     companion object {
         const val EXTRA_OPEN_CODEX_SETTINGS = "open_codex_settings"
         const val EXTRA_OPEN_GEMINI_SETTINGS = "open_gemini_settings"
+        const val EXTRA_OPEN_SPEECH_SETTINGS = "open_speech_settings"
     }
 
     private val okHttpClient by inject<OkHttpClient>()
@@ -242,6 +243,13 @@ class RouteActivity : ComponentActivity() {
             val destination = Screen.SettingProviderDetail(DEFAULT_GEMINI_OAUTH_PROVIDER_ID.toString())
             if (backStack.lastOrNull() != destination) backStack.add(destination)
             intent.removeExtra(EXTRA_OPEN_GEMINI_SETTINGS)
+        }
+        if (intent.getBooleanExtra(EXTRA_OPEN_SPEECH_SETTINGS, false)) {
+            // Digital assistant gesture with no ASR configured: land on speech settings
+            // (AssistActivity's NeedAsrSetup gate).
+            val destination = Screen.SettingSpeech
+            if (backStack.lastOrNull() != destination) backStack.add(destination)
+            intent.removeExtra(EXTRA_OPEN_SPEECH_SETTINGS)
         }
         val destination = when (intent.action) {
             ACTION_TRANSLATE -> Screen.Translator

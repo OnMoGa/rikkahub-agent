@@ -2151,6 +2151,10 @@
   <string name="chat_page_voice_tools_before_resume">恢復語音模式前，請先解決待處理的工具核准。</string>
   <string name="chat_page_voice_generation_failed">模型生成失敗。請在聊天中檢查錯誤。</string>
   <string name="chat_page_voice_queue_paused">訊息佇列已暫停。請解決問題，然後重新啟動語音模式。</string>
+  <string name="assist_overlay_connecting">連接中…</string>
+  <string name="assist_overlay_timeout">語音識別超時。</string>
+  <string name="assist_overlay_permission_required">需要麥克風權限</string>
+  <string name="assist_overlay_grant">授予權限</string>
   <string name="setting_page_asr_silence_duration">語音結束靜音時長</string>
   <string name="setting_page_asr_silence_duration_desc">在連續靜音達此時間後結束語句。建議：800–1000 毫秒。</string>
   <string name="setting_page_asr_milliseconds">毫秒</string>

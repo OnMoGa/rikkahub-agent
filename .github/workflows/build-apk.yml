@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  # The artifact-cleanup step deletes stale uploads through the API.
+  actions: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -140,6 +142,22 @@ jobs:
       - name: Show ccache stats
         if: always()
         run: ccache -s || true
+
+      # Keep only the newest APK: delete all previous rikkahub-release-apk
+      # uploads right before the new one (heavy CI iteration days can pile up
+      # ~186 MB artifacts per run against the storage quota). This step runs
+      # only after a successful build, so a failed run leaves the last good
+      # artifact in place.
+      - name: Delete previous release artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ids=$(gh api --paginate repos/${{ github.repository }}/actions/artifacts \
+            --jq '.artifacts[] | select(.name == "rikkahub-release-apk") | .id')
+          for id in $ids; do
+            echo "deleting stale artifact $id"
+            gh api -X DELETE repos/${{ github.repository }}/actions/artifacts/"$id"
+          done
 
       - name: Upload release APKs
         uses: actions/upload-artifact@v4

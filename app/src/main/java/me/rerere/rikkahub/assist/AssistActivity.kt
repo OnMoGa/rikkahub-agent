@@ -15,6 +15,8 @@ import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.getCurrentChatModel
 import me.rerere.rikkahub.data.datastore.getSelectedASRProvider
 import me.rerere.rikkahub.ui.theme.RikkahubTheme
+import me.rerere.rikkahub.utils.base64Decode
+import me.rerere.rikkahub.utils.base64Encode
 import org.koin.android.ext.android.inject
 
 /**
@@ -27,9 +29,10 @@ import org.koin.android.ext.android.inject
  * a fresh chat and (when a chat model is configured) sends the transcript immediately.
  * Cancel / empty speech simply finishes.
  *
- * The system passes the foreground app as `Intent.EXTRA_ASSIST_PACKAGE`; it is logged here
- * and reserved for the screen-context work — there is no pre-recorded audio extra, the app
- * listens on its own.
+ * The system passes the foreground app as `Intent.EXTRA_ASSIST_PACKAGE`; screen context
+ * scraped by [AssistVoiceInteractionSession] arrives as a follow-up
+ * [AssistScreenContext.ACTION_ASSIST_CONTEXT] intent and is folded into the handoff
+ * message. There is no pre-recorded audio extra — the app listens on its own.
  *
  * Manifest shape (translucent + noHistory + own task affinity + singleTask) follows
  * Home Assistant's AssistActivity: the overlay appears over whatever app the gesture fired
@@ -39,19 +42,45 @@ class AssistActivity : ComponentActivity() {
 
     private val settingsStore: SettingsStore by inject()
 
+    /** Foreground app identity from the launch intent (best effort). */
+    private var assistPackage: String? = null
+
+    /** Screen context stashed from [AssistScreenContext.ACTION_ASSIST_CONTEXT] intents. */
+    private var screenContextTitle: String? = null
+    private var screenContextText: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         intent?.getStringExtra(Intent.EXTRA_ASSIST_PACKAGE)?.let { pkg ->
             Log.i(TAG, "assistant gesture invoked over $pkg")
+            assistPackage = pkg
         }
+        // Defensive: if the session's context intent ever arrives first, absorb it and
+        // still run the normal overlay flow.
+        absorbScreenContext(intent)
         decideEntry()
     }
 
     override fun onNewIntent(intent: Intent) {
-        // singleTask: the gesture can re-fire while the overlay is open. Restart the session.
         super.onNewIntent(intent)
+        if (intent.action == AssistScreenContext.ACTION_ASSIST_CONTEXT) {
+            // Screen context for the running overlay arrived after launch (the system
+            // collects it asynchronously). Stash it for the next handoff; do not restart
+            // the listening session.
+            absorbScreenContext(intent)
+            return
+        }
+        // singleTask: the gesture can re-fire while the overlay is open. Restart the session.
         setIntent(intent)
         recreate()
+    }
+
+    private fun absorbScreenContext(intent: Intent?) {
+        if (intent?.action != AssistScreenContext.ACTION_ASSIST_CONTEXT) return
+        intent.getStringExtra(AssistScreenContext.EXTRA_PAGE_TITLE)?.let { screenContextTitle = it }
+        intent.getStringExtra(AssistScreenContext.EXTRA_SCREEN_TEXT)?.let {
+            screenContextText = it.base64Decode()
+        }
     }
 
     private fun decideEntry() {
@@ -97,10 +126,20 @@ class AssistActivity : ComponentActivity() {
                 finish()
                 return@launch
             }
+            val screenContext = AssistScreenContext.format(
+                AssistScreenContext.Extracted(
+                    packageName = assistPackage,
+                    pageTitle = screenContextTitle,
+                    text = screenContextText.orEmpty(),
+                ),
+            )
             startActivity(
                 Intent(this@AssistActivity, RouteActivity::class.java).apply {
                     action = AssistRoute.ACTION_ASSIST_CHAT
-                    putExtra(AssistRoute.EXTRA_TRANSCRIPT, transcript)
+                    putExtra(
+                        AssistRoute.EXTRA_TRANSCRIPT,
+                        AssistScreenContext.composeHandoffMessage(transcript, screenContext),
+                    )
                     putExtra(
                         AssistRoute.EXTRA_AUTO_SEND,
                         handoff is AssistRoute.Handoff.Send,

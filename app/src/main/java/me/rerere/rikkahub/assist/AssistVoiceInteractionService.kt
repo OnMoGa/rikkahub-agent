@@ -2,6 +2,7 @@ package me.rerere.rikkahub.assist
 
 import android.os.Bundle
 import android.service.voice.VoiceInteractionService
+import android.service.voice.VoiceInteractionSession
 import android.util.Log
 
 /**
@@ -64,7 +65,15 @@ class AssistVoiceInteractionService : VoiceInteractionService() {
             Log.w(TAG, "Cannot launch assist: VoiceInteractionService is not ready yet")
             return
         }
-        showSession(Bundle(), 0)
+        // Request assist data so the session can forward screen context to the overlay;
+        // the platform gates delivery by the user's "Use screen and app data" toggle
+        // (and on Android 17+ an install-time permission - see issue #7). The flag
+        // constants are compile-time inlined, so older frameworks simply ignore the bits.
+        showSession(
+            Bundle(),
+            VoiceInteractionSession.SHOW_WITH_ASSIST or
+                VoiceInteractionSession.SHOW_WITH_ASSIST_STRUCTURE_SCREEN_CONTENT,
+        )
     }
 
     companion object {

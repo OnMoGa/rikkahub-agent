@@ -269,6 +269,7 @@ class RouteActivity : ComponentActivity() {
                     id = Uuid.random().toString(),
                     text = intent.getStringExtra(AssistRoute.EXTRA_TRANSCRIPT)?.base64Encode(),
                     autoSend = intent.getBooleanExtra(AssistRoute.EXTRA_AUTO_SEND, false),
+                    voiceInitiated = true,
                 )
             }
             else -> intent.getStringExtra("conversationId")?.let { Screen.Chat(it) }
@@ -379,6 +380,7 @@ class RouteActivity : ComponentActivity() {
                                     files = key.files.map { it.toUri() },
                                     nodeId = key.nodeId?.let { Uuid.parse(it) },
                                     autoSend = key.autoSend,
+                                    voiceInitiated = key.voiceInitiated,
                                 )
                             }
 
@@ -709,6 +711,8 @@ sealed interface Screen : NavKey {
         val nodeId: String? = null,
         /** Digital assistant handoff: send [text] immediately instead of only prefilled. */
         val autoSend: Boolean = false,
+        /** Digital assistant handoff: the conversation started from a voice gesture. */
+        val voiceInitiated: Boolean = false,
     ) : Screen
 
     @Serializable

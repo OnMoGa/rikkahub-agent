@@ -12,7 +12,12 @@ import me.rerere.rikkahub.utils.extractQuotedContentAsText
 import me.rerere.rikkahub.utils.removeBracketedContent
 
 @Composable
-fun TTSAutoPlay(vm: ChatVM, setting: Settings, conversation: Conversation) {
+fun TTSAutoPlay(
+    vm: ChatVM,
+    setting: Settings,
+    conversation: Conversation,
+    voiceInitiated: Boolean = false,
+) {
     // Auto-play TTS after generation completes
     val tts = LocalTTSState.current
     val currentConversation by rememberUpdatedState(conversation)
@@ -21,7 +26,9 @@ fun TTSAutoPlay(vm: ChatVM, setting: Settings, conversation: Conversation) {
         vm.generationDoneFlow.collect { conversationId ->
             if (conversationId == currentConversation.id &&
                 !vm.voiceSession.state.value.isActive &&
-                updatedSetting.displaySetting.autoPlayTTSAfterGeneration
+                // Voice-gesture chats are always spoken - the gesture itself is the
+                // opt-in. Regular chats follow the global display setting.
+                (updatedSetting.displaySetting.autoPlayTTSAfterGeneration || voiceInitiated)
             ) {
                 val lastMessage = currentConversation.currentMessages.lastOrNull()
                 if (lastMessage != null && lastMessage.role == MessageRole.ASSISTANT) {

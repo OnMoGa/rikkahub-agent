@@ -664,6 +664,8 @@
   <string name="setting_asr_configure_step_hotwords_desc">Comma-separated list of hotwords to boost recognition accuracy for proper nouns / domain terms</string>
   <string name="setting_asr_configure_system_on_device">Prefer On-Device Recognition</string>
   <string name="setting_asr_configure_system_on_device_desc">Use Android\'s built-in speech recognizer. On-device recognition works without an API key; when it is unavailable, the system default recognition service is used instead.</string>
+  <string name="setting_asr_configure_language_default">Default (device language)</string>
+  <string name="setting_asr_configure_system_language_desc">Recognition language. Default follows your device language. On-device recognition only supports languages provisioned on this device.</string>
   <string name="setting_asr_page_add_provider">Add ASR Provider</string>
   <string name="setting_asr_page_default_name">ASR</string>
   <string name="setting_asr_page_edit_provider">Edit ASR Provider</string>

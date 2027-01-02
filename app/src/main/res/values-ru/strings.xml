@@ -1734,6 +1734,10 @@
   <string name="setting_asr_configure_step_timestamp_desc">Возвращать временные метки на уровне слов. Сейчас rikkahub их не использует, поэтому по умолчанию отключено для экономии token</string>
   <string name="setting_asr_configure_step_hotwords">Горячие слова</string>
   <string name="setting_asr_configure_step_hotwords_desc">Список горячих слов через запятую для повышения точности распознавания имён собственных и терминов предметной области</string>
+  <string name="setting_asr_configure_system_on_device">Предпочитать распознавание на устройстве</string>
+  <string name="setting_asr_configure_system_on_device_desc">Использовать встроенный распознаватель речи Android. Распознавание на устройстве не требует ключа API; при недоступности используется системная служба распознавания по умолчанию.</string>
+  <string name="setting_asr_configure_language_default">По умолчанию (язык устройства)</string>
+  <string name="setting_asr_configure_system_language_desc">Язык распознавания. По умолчанию следует языку устройства. Распознавание на устройстве поддерживает только языки, присутствующие на устройстве.</string>
   <string name="log_page_record_requests">Записывать запросы</string>
   <string name="log_page_record_requests_desc">Записывать заголовки запросов, тела и метаданные ответов</string>
   <string name="codex_provider_description">Использует OpenAI Codex OAuth и Responses API. Интеграция зависит от совместимости с сервисом Codex.</string>

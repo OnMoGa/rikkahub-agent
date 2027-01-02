@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -15,6 +16,8 @@ import me.rerere.asr.ASRProviderSetting
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.ui.FormItem
 import me.rerere.rikkahub.ui.components.ui.OutlinedNumberInput
+import me.rerere.rikkahub.ui.components.ui.SelectTextField
+import java.util.Locale
 
 @Composable
 fun ASRProviderConfigure(
@@ -547,6 +550,20 @@ private fun StepASRConfiguration(
     }
 }
 
+/**
+ * Full BCP-47 tags offered by the System ASR language picker. On-device recognition
+ * matches language hints strictly against provisioned language packs, which reject
+ * bare codes like "en" - the picker therefore only offers full tags, plus an empty
+ * entry that follows the device language.
+ */
+private val SYSTEM_ASR_LANGUAGE_OPTIONS = listOf(
+    "",
+    "en-US", "en-GB", "en-AU", "en-CA", "en-IN",
+    "ja-JP", "zh-CN", "zh-TW", "ko-KR",
+    "de-DE", "fr-FR", "fr-CA", "es-ES", "es-MX", "pt-BR", "ru-RU",
+    "it-IT", "nl-NL", "pl-PL", "id-ID", "th-TH", "tr-TR", "vi-VN", "hi-IN",
+)
+
 @Composable
 private fun SystemAsrASRConfiguration(
     setting: ASRProviderSetting.SystemAsr,
@@ -564,13 +581,28 @@ private fun SystemAsrASRConfiguration(
 
     FormItem(
         label = { Text(stringResource(R.string.setting_asr_configure_language)) },
-        description = { Text(stringResource(R.string.setting_asr_configure_language_iso_desc)) }
+        description = { Text(stringResource(R.string.setting_asr_configure_system_language_desc)) }
     ) {
-        OutlinedTextField(
-            value = setting.language,
-            onValueChange = { onValueChange(setting.copy(language = it)) },
+        val deviceTag = remember { Locale.getDefault().toLanguageTag() }
+
+        @Composable
+        fun displayOf(tag: String): String =
+            if (tag.isEmpty()) {
+                "${stringResource(R.string.setting_asr_configure_language_default)} · $deviceTag"
+            } else {
+                "${Locale.forLanguageTag(tag).getDisplayName(Locale.getDefault())} · $tag"
+            }
+
+        // Read-only dropdown: only full BCP-47 tags the recognizer accepts, so the bare
+        // codes that on-device recognition rejects can no longer be typed in. Values
+        // saved before the picker (e.g. a bare "en") still render via displayOf.
+        SelectTextField(
+            value = displayOf(setting.language),
+            options = SYSTEM_ASR_LANGUAGE_OPTIONS,
+            onOptionSelected = { tag -> onValueChange(setting.copy(language = tag)) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("en-US") }
+            readOnly = true,
+            optionToString = { tag -> displayOf(tag) },
         )
     }
 }

@@ -1734,6 +1734,10 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_asr_configure_step_timestamp_desc">単語単位のタイムスタンプを返します。rikkahub では現在使用していないため、token 節約のため既定では無効です</string>
   <string name="setting_asr_configure_step_hotwords">ホットワード</string>
   <string name="setting_asr_configure_step_hotwords_desc">固有名詞や専門用語の認識精度を高める、カンマ区切りのホットワード一覧</string>
+  <string name="setting_asr_configure_system_on_device">オンデバイス認識を優先</string>
+  <string name="setting_asr_configure_system_on_device_desc">Android 内蔵の音声認識を使用します。オンデバイス認識は API キー不要。利用しない場合はシステム既定の認識サービスを使用します。</string>
+  <string name="setting_asr_configure_language_default">デフォルト（端末の言語）</string>
+  <string name="setting_asr_configure_system_language_desc">認識言語。デフォルトは端末の言語に従います。オンデバイス認識は端末にプロビジョンされた言語のみ対応です。</string>
   <string name="log_page_record_requests">リクエスト記録</string>
   <string name="log_page_record_requests_desc">リクエストヘッダー、ボディ、レスポンスメタデータをキャプチャします</string>
   <string name="codex_provider_description">OpenAI Codex OAuth と Responses API を使用します。この連携は Codex サービスとの互換性に依存します。</string>

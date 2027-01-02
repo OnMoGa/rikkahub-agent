@@ -1574,6 +1574,10 @@
   <string name="setting_asr_configure_step_timestamp_desc">إعادة طوابع زمنية على مستوى الكلمات في أحداث الدلتا. معطّل افتراضيًا لتوفير الرموز</string>
   <string name="setting_asr_configure_step_hotwords">الكلمات المفتاحية (Hotwords)</string>
   <string name="setting_asr_configure_step_hotwords_desc">قائمة مفصولة بفواصل للكلمات المفتاحية لزيادة دقة التعرف على الأسماء والمصطلحات المخصصة</string>
+  <string name="setting_asr_configure_system_on_device">تفضيل التعرف على الجهاز</string>
+  <string name="setting_asr_configure_system_on_device_desc">استخدام خدمة التعرف على الكلام المدمجة في Android. لا يتطلب التعرف على جهاز مفتاح API؛ وعند تعذره تُستخدم خدمة التعرف الافتراضية للنظام.</string>
+  <string name="setting_asr_configure_language_default">الافتراضي (لغة الجهاز)</string>
+  <string name="setting_asr_configure_system_language_desc">لغة التعرف. يتبع الافتراضي لغة الجهاز. يدعم التعرف على الجهاز فقط اللغات المزوّدة على هذا الجهاز.</string>
   <string name="setting_display_page_chat_font_family_custom">مخصص</string>
   <string name="setting_display_page_custom_font_import">استيراد خط مخصص</string>
   <string name="setting_display_page_custom_font_import_failed">فشل استيراد الخط: %1$s</string>

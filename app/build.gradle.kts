@@ -37,7 +37,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = (providers.gradleProperty("rikkahubVersionCode").orElse("187").get()).toInt()
-        versionName = "2.7.0"
+        versionName = "2.7.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

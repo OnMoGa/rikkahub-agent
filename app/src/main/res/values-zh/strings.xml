@@ -654,6 +654,10 @@
   <string name="setting_asr_configure_step_timestamp_desc">在 delta 事件里返回词级时间戳。rikkahub 当前不消费时间戳，默认关闭节省 token</string>
   <string name="setting_asr_configure_step_hotwords">热词</string>
   <string name="setting_asr_configure_step_hotwords_desc">逗号分隔的热词列表，提升专有名词、术语的识别准确率</string>
+  <string name="setting_asr_configure_system_on_device">优先使用设备端识别</string>
+  <string name="setting_asr_configure_system_on_device_desc">使用 Android 内置语音识别器。设备端识别无需 API 密钥；不可用时改用系统默认识别服务。</string>
+  <string name="setting_asr_configure_language_default">默认（跟随设备语言）</string>
+  <string name="setting_asr_configure_system_language_desc">识别语言。默认跟随设备语言。设备端识别仅支持本设备已预装的语言。</string>
   <string name="setting_asr_page_add_provider">添加ASR提供商</string>
   <string name="setting_asr_page_default_name">ASR</string>
   <string name="setting_asr_page_edit_provider">编辑ASR提供商</string>

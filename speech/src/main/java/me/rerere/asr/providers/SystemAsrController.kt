@@ -61,6 +61,12 @@ class SystemAsrController(
     // Set by stop(): the final result (or an error) still to come ends the session.
     private var stopRequested = false
 
+    // True while the live session runs on the on-device recognizer. Language errors
+    // then get one automatic retry on the default recognition service, which accepts
+    // a wider language set than the provisioned on-device packs do.
+    private var startedOnDevice = false
+    private var languageFallbackUsed = false
+
     override fun start(onTranscriptChange: (String) -> Unit) {
         if (state.value.isRecording) return
         if (ContextCompat.checkSelfPermission(
@@ -77,6 +83,7 @@ class SystemAsrController(
         }
 
         this.onTranscriptChange = onTranscriptChange
+        languageFallbackUsed = false
         _state.update {
             it.copy(status = ASRStatus.Listening, transcript = "", errorMessage = null)
         }
@@ -121,9 +128,11 @@ class SystemAsrController(
         val onDeviceSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             provider.useOnDevice &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+        startedOnDevice = onDeviceSupported
         if (!onDeviceSupported) return SpeechRecognizer.createSpeechRecognizer(context)
         return runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }
             .getOrElse {
+                startedOnDevice = false
                 // On-device support vanished between check and create: fall back gracefully.
                 Log.w(TAG, "On-device recognizer unavailable, using default service", it)
                 SpeechRecognizer.createSpeechRecognizer(context)
@@ -181,6 +190,25 @@ class SystemAsrController(
 
         override fun onError(error: Int) {
             when (error) {
+                // On-device language packs reject hints the default recognition service
+                // accepts (bare codes like "en", locale variants): retry once on the
+                // default service before surfacing the error to the user.
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+                SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                    when {
+                        stopRequested -> goIdle()
+                        startedOnDevice && !languageFallbackUsed -> {
+                            languageFallbackUsed = true
+                            Log.w(
+                                TAG,
+                                "On-device recognizer rejected the language hint; " +
+                                    "retrying on the default recognition service",
+                            )
+                            restartOnDefaultService()
+                        }
+                        else -> setError(error.userMessage())
+                    }
+                }
                 // Silence / no-match endpointing: complete the turn with the last partial
                 // (empty text completes too — voice mode restarts capture, the assistant
                 // overlay simply ends the gesture).
@@ -202,6 +230,25 @@ class SystemAsrController(
                         setError(error.userMessage())
                     }
                 }
+            }
+        }
+    }
+
+    private fun restartOnDefaultService() {
+        val previous = recognizer
+        recognizer = null
+        runCatching { previous?.cancel() }
+        runCatching { previous?.destroy() }
+        scope.launch {
+            runCatching {
+                val rec = SpeechRecognizer.createSpeechRecognizer(context)
+                recognizer = rec
+                startedOnDevice = false
+                rec.setRecognitionListener(listener)
+                rec.startListening(buildIntent())
+            }.onFailure {
+                Log.e(TAG, "Failed to restart speech recognition on the default service", it)
+                setError(it.message ?: "Failed to start speech recognition")
             }
         }
     }

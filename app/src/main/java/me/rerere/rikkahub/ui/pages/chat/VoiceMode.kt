@@ -22,6 +22,7 @@ import me.rerere.asr.ASRProviderSetting
 import me.rerere.asr.providers.DashScopeASRController
 import me.rerere.asr.providers.VolcengineASRController
 import me.rerere.asr.providers.OpenAIRealtimeASRController
+import me.rerere.asr.providers.SystemAsrController
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.getCurrentChatModel
 import me.rerere.rikkahub.data.datastore.getSelectedASRProvider
@@ -67,7 +68,7 @@ fun rememberVoiceModeStarter(vm: ChatVM, settings: Settings): () -> Unit {
     val start: () -> Unit = {
         val blocked = when {
             provider == null -> context.getString(R.string.chat_page_voice_configure_asr)
-            !provider.supportsServerVadVoiceMode -> context.getString(R.string.chat_page_voice_unsupported_asr)
+            !provider.supportsVoiceMode -> context.getString(R.string.chat_page_voice_unsupported_asr)
             settings.getCurrentChatModel() == null -> context.getString(R.string.chat_page_voice_select_model)
             asr.state.value.isRecording -> context.getString(R.string.chat_page_voice_finish_dictation)
             vm.messageQueue.value.paused && vm.messageQueue.value.messages.isNotEmpty() ->
@@ -133,6 +134,8 @@ private fun createVoiceAsr(context: Context, client: OkHttpClient, provider: ASR
             check(provider.apiKey.isNotBlank()) { context.getString(R.string.chat_page_voice_configure_key) }
             VolcengineASRController(context, client, provider)
         }
+        // No API key required: the system recognizer needs no credentials.
+        is ASRProviderSetting.SystemAsr -> SystemAsrController(context, provider)
         else -> error(context.getString(R.string.chat_page_voice_no_endpointing))
     }
     val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager

@@ -2244,7 +2244,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chat_page_voice_retry">重试</string>
   <string name="chat_page_voice_end">结束</string>
   <string name="chat_page_voice_configure_asr">请先在语音设置中配置 ASR</string>
-  <string name="chat_page_voice_unsupported_asr">当前 ASR 不支持服务端断句，请使用 OpenAI Realtime、DashScope 或火山</string>
+  <string name="chat_page_voice_unsupported_asr">当前 ASR 不支持语音模式，请使用 OpenAI Realtime、DashScope、火山或系统（System）</string>
   <string name="assistant_page_time_reminder_interval">时间提醒间隔</string>
   <string name="assistant_page_time_reminder_interval_label">间隔（分钟）</string>
   <string name="assistant_page_time_reminder_interval_hint">请输入正整数。当消息间隔超过该时间间隔时，将插入一条提醒。</string>

@@ -10,7 +10,7 @@ class ASRProviderSettingVolcengineTest {
         assertEquals("wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async", provider.websocketUrl)
         assertEquals("volc.seedasr.sauc.duration", provider.resourceId)
         assertEquals(800, provider.silenceDurationMs)
-        assertTrue(provider.supportsServerVadVoiceMode)
+        assertTrue(provider.supportsVoiceMode)
     }
 
     @Test fun `legacy persisted official endpoint remains unchanged`() {

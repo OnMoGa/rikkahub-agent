@@ -9,9 +9,11 @@ sealed class ASRProviderSetting {
     abstract val id: Uuid
     abstract val name: String
 
-    // Describes our adapter, not every API offered by this vendor.
-    val supportsServerVadVoiceMode: Boolean
-        get() = this is OpenAIRealtime || this is DashScope || this is Volcengine
+    // Whether our adapter emits the utterance lifecycle (turn started/ended/complete) that
+    // voice mode and the assistant overlay need. Describes the adapter, not every API the
+    // vendor offers: cloud providers via server VAD, SystemAsr via recognizer endpointing.
+    val supportsVoiceMode: Boolean
+        get() = this is OpenAIRealtime || this is DashScope || this is Volcengine || this is SystemAsr
 
     abstract fun copyProvider(
         id: Uuid = this.id,
@@ -174,6 +176,34 @@ sealed class ASRProviderSetting {
         }
     }
 
+    /**
+     * Android built-in speech recognition (`android.speech.SpeechRecognizer`).
+     *
+     * No API key and no third-party account. When [useOnDevice] is set and the device
+     * supports on-device recognition, the on-device recognizer is used (offline);
+     * otherwise the system default recognition service handles the request.
+     */
+    @Serializable
+    @SerialName("system_asr")
+    data class SystemAsr(
+        override val id: Uuid = Uuid.random(),
+        override val name: String = "System ASR",
+        // Prefer the on-device recognizer when the device supports it.
+        val useOnDevice: Boolean = true,
+        // Optional BCP-47 hint (e.g. en-US, zh-CN); empty follows the recognizer default.
+        val language: String = "",
+    ) : ASRProviderSetting() {
+        override fun copyProvider(
+            id: Uuid,
+            name: String,
+        ): ASRProviderSetting {
+            return this.copy(
+                id = id,
+                name = name,
+            )
+        }
+    }
+
     companion object {
         val Types by lazy {
             listOf(
@@ -182,6 +212,7 @@ sealed class ASRProviderSetting {
                 Volcengine::class,
                 MiMo::class,
                 Step::class,
+                SystemAsr::class,
             )
         }
     }

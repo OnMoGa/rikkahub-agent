@@ -662,6 +662,8 @@
   <string name="setting_asr_configure_step_timestamp_desc">Return word-level timestamps in delta events. Disabled by default to save tokens (rikkahub does not consume them yet)</string>
   <string name="setting_asr_configure_step_hotwords">Hotwords</string>
   <string name="setting_asr_configure_step_hotwords_desc">Comma-separated list of hotwords to boost recognition accuracy for proper nouns / domain terms</string>
+  <string name="setting_asr_configure_system_on_device">Prefer On-Device Recognition</string>
+  <string name="setting_asr_configure_system_on_device_desc">Use Android\'s built-in speech recognizer. On-device recognition works without an API key; when it is unavailable, the system default recognition service is used instead.</string>
   <string name="setting_asr_page_add_provider">Add ASR Provider</string>
   <string name="setting_asr_page_default_name">ASR</string>
   <string name="setting_asr_page_edit_provider">Edit ASR Provider</string>
@@ -2504,7 +2506,7 @@
   <string name="chat_page_voice_retry">Retry</string>
   <string name="chat_page_voice_end">End</string>
   <string name="chat_page_voice_configure_asr">Configure ASR in speech settings first</string>
-  <string name="chat_page_voice_unsupported_asr">This ASR provider does not support server-side speech endpointing. Use OpenAI Realtime, DashScope, or Volcengine.</string>
+  <string name="chat_page_voice_unsupported_asr">This ASR provider does not support voice mode. Use OpenAI Realtime, DashScope, Volcengine, or System.</string>
   <string name="chat_page_voice_select_model">Select a chat model first</string>
   <string name="chat_page_voice_finish_dictation">Finish the current voice input first</string>
   <string name="chat_page_voice_resume_queue">The message queue is paused. Resume it first.</string>

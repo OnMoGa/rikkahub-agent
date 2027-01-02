@@ -619,7 +619,7 @@ private fun ChatFilesPickerSheet(
             onPickAudio = attachmentPickerActions.onPickAudio,
             onPickFile = attachmentPickerActions.onPickFile,
             onStartVoiceMode = if (
-                setting.getSelectedASRProvider()?.supportsServerVadVoiceMode == true &&
+                setting.getSelectedASRProvider()?.supportsVoiceMode == true &&
                 voiceState.phase == VoicePhase.Off
             ) {
                 {

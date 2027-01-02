@@ -2181,7 +2181,7 @@
   <string name="chat_page_voice_retry">重試</string>
   <string name="chat_page_voice_end">結束</string>
   <string name="chat_page_voice_configure_asr">請先在語音設定中設定 ASR</string>
-  <string name="chat_page_voice_unsupported_asr">此 ASR 提供者不支援伺服器端語音端點偵測。請使用 OpenAI Realtime、DashScope 或 Volcengine。</string>
+  <string name="chat_page_voice_unsupported_asr">此 ASR 提供者不支援語音模式。請使用 OpenAI Realtime、DashScope、Volcengine 或系統（System）。</string>
   <string name="assistant_page_time_reminder_interval">時間提醒間隔</string>
   <string name="assistant_page_time_reminder_interval_label">間隔 (分鐘)</string>
   <string name="assistant_page_time_reminder_interval_hint">輸入正整數。當訊息間隔超過此時間間隔時，會插入提醒。</string>

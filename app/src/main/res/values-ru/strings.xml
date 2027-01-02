@@ -1902,7 +1902,7 @@
   <string name="chat_page_voice_retry">Повторить</string>
   <string name="chat_page_voice_end">Завершить</string>
   <string name="chat_page_voice_configure_asr">Сначала настройте ASR в настройках речи</string>
-  <string name="chat_page_voice_unsupported_asr">Этот провайдер ASR не поддерживает определение конца речи на стороне сервера. Используйте OpenAI Realtime, DashScope или Volcengine.</string>
+  <string name="chat_page_voice_unsupported_asr">Этот провайдер ASR не поддерживает голосовой режим. Используйте OpenAI Realtime, DashScope, Volcengine или системный (System).</string>
   <string name="chat_page_voice_tool_approval">Требуется одобрение использования инструмента. Одобрите его, затем перезапустите голосовой режим.</string>
   <string name="chat_page_voice_empty">Речь не распознана</string>
   <string name="chat_page_voice_tools_before_resume">Обработайте ожидающие запросы на одобрение использования инструментов, прежде чем возобновить голосовой режим.</string>

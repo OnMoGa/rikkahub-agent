@@ -19,6 +19,7 @@ import me.rerere.asr.providers.DashScopeASRController
 import me.rerere.asr.providers.MiMoASRController
 import me.rerere.asr.providers.OpenAIRealtimeASRController
 import me.rerere.asr.providers.StepASRController
+import me.rerere.asr.providers.SystemAsrController
 import me.rerere.asr.providers.VolcengineASRController
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.getSelectedASRProvider
@@ -136,6 +137,9 @@ private class CustomAsrStateImpl(
                 if (provider.apiKey.isBlank()) return null
                 StepASRController(context, httpClient, provider)
             }
+
+            // No API key: the system recognizer needs no credentials.
+            is ASRProviderSetting.SystemAsr -> SystemAsrController(context, provider)
         }
     }
 }

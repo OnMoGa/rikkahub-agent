@@ -28,11 +28,12 @@ class ASRVoiceTurnTest {
         assertFalse(ASRVoiceTurn().stopped("").completed("", "hello").isComplete)
     }
 
-    @Test fun `only adapters with integrated server endpoint detection support voice mode`() {
-        assertTrue(ASRProviderSetting.OpenAIRealtime().supportsServerVadVoiceMode)
-        assertTrue(ASRProviderSetting.DashScope().supportsServerVadVoiceMode)
-        assertTrue(ASRProviderSetting.Volcengine().supportsServerVadVoiceMode)
-        assertFalse(ASRProviderSetting.Step().supportsServerVadVoiceMode)
-        assertFalse(ASRProviderSetting.MiMo().supportsServerVadVoiceMode)
+    @Test fun `only adapters with an integrated utterance lifecycle support voice mode`() {
+        assertTrue(ASRProviderSetting.OpenAIRealtime().supportsVoiceMode)
+        assertTrue(ASRProviderSetting.DashScope().supportsVoiceMode)
+        assertTrue(ASRProviderSetting.Volcengine().supportsVoiceMode)
+        assertTrue(ASRProviderSetting.SystemAsr().supportsVoiceMode)
+        assertFalse(ASRProviderSetting.Step().supportsVoiceMode)
+        assertFalse(ASRProviderSetting.MiMo().supportsVoiceMode)
     }
 }

@@ -1143,6 +1143,7 @@
   <string name="tag_input_dialog_tag_exists">Tag with this name already exists</string>
   <string name="tag_input_dialog_title">Add Tag</string>
   <string name="take_picture">Take Picture</string>
+  <string name="screenshot">Screenshot</string>
   <string name="test_tts">Test TTS</string>
   <string name="text_area_fullscreen_edit">Fullscreen edit</string>
   <string name="text_area_import_failed">Failed to import file</string>
@@ -2525,6 +2526,8 @@
   <string name="assist_overlay_timeout">Speech recognition timed out.</string>
   <string name="assist_overlay_permission_required">Microphone permission is required</string>
   <string name="assist_overlay_grant">Grant</string>
+  <string name="assist_overlay_screenshot_unavailable">Screen capture needs the accessibility service — enable it in Settings</string>
+  <string name="assist_overlay_screenshot_failed">Screenshot failed: %1$s</string>
   <string name="setting_page_asr_silence_duration">End-of-speech silence duration</string>
   <string name="setting_page_asr_silence_duration_desc">End the utterance after this duration of continuous silence. Recommended: 800–1000 ms.</string>
   <string name="setting_page_asr_milliseconds">Milliseconds</string>

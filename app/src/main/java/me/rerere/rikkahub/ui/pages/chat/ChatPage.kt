@@ -170,14 +170,15 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null, au
         text?.base64Decode()?.let { decodedText ->
             if (decodedText.isNotEmpty()) {
                 inputState.setMessageText(decodedText)
-                if (autoSend && !autoSendConsumed) {
-                    // Digital assistant handoff: deliver the transcript like the send button
-                    // would — send once, then clear the input bar.
-                    autoSendConsumed = true
-                    vm.handleMessageSend(listOf(UIMessagePart.Text(decodedText)))
-                    inputState.clearInput()
-                }
             }
+        }
+        if (autoSend && !autoSendConsumed && !inputState.isEmpty()) {
+            // Digital assistant handoff: deliver the transcript and/or captured
+            // attachments like the send button would — send once, then clear the
+            // input bar.
+            autoSendConsumed = true
+            vm.handleMessageSend(inputState.getContents())
+            inputState.clearInput()
         }
     }
 

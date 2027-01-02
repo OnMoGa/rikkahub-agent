@@ -1054,6 +1054,9 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="tag_input_dialog_tag_exists">同じ名前のタグが既に存在します</string>
   <string name="tag_input_dialog_title">タグを追加</string>
   <string name="take_picture">写真を撮る</string>
+  <string name="screenshot">スクリーンショット</string>
+  <string name="assist_overlay_screenshot_unavailable">スクリーンショットにはアクセシビリティ サービスが必要です。設定で有効にしてください</string>
+  <string name="assist_overlay_screenshot_failed">スクリーンショットに失敗しました: %1$s</string>
   <string name="test_tts">音声テスト</string>
   <string name="text_area_fullscreen_edit">全画面編集</string>
   <string name="text_area_import_failed">ファイルのインポートに失敗しました</string>

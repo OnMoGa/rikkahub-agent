@@ -262,13 +262,20 @@ class RouteActivity : ComponentActivity() {
             )
             AssistRoute.ACTION_ASSIST_CHAT -> {
                 // Digital assistant gesture handoff (see AssistRoute): a fresh chat carrying
-                // the spoken transcript, optionally sent immediately instead of prefilled.
+                // the spoken transcript and any captured attachments, optionally sent
+                // immediately instead of only prefilled. Read the extras before removing
+                // them so a re-delivered intent can't replay the handoff.
+                val transcript = intent.getStringExtra(AssistRoute.EXTRA_TRANSCRIPT)
+                val autoSend = intent.getBooleanExtra(AssistRoute.EXTRA_AUTO_SEND, false)
+                val images = intent.getStringArrayListExtra(AssistRoute.EXTRA_IMAGES).orEmpty()
                 intent.removeExtra(AssistRoute.EXTRA_TRANSCRIPT)
                 intent.removeExtra(AssistRoute.EXTRA_AUTO_SEND)
+                intent.removeExtra(AssistRoute.EXTRA_IMAGES)
                 Screen.Chat(
                     id = Uuid.random().toString(),
-                    text = intent.getStringExtra(AssistRoute.EXTRA_TRANSCRIPT)?.base64Encode(),
-                    autoSend = intent.getBooleanExtra(AssistRoute.EXTRA_AUTO_SEND, false),
+                    text = transcript?.base64Encode(),
+                    files = images,
+                    autoSend = autoSend,
                     voiceInitiated = true,
                 )
             }

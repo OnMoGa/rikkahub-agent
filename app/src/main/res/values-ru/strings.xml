@@ -1054,6 +1054,9 @@
   <string name="tag_input_dialog_tag_exists">Тег с таким именем уже существует</string>
   <string name="tag_input_dialog_title">Добавить тег</string>
   <string name="take_picture">Сделать фото</string>
+  <string name="screenshot">Снимок экрана</string>
+  <string name="assist_overlay_screenshot_unavailable">Для снимка экрана нужна служба специальных возможностей — включите её в настройках</string>
+  <string name="assist_overlay_screenshot_failed">Не удалось сделать снимок экрана: %1$s</string>
   <string name="test_tts">Проверка TTS</string>
   <string name="text_area_fullscreen_edit">Полноэкранное редактирование</string>
   <string name="text_area_import_failed">Не удалось импортировать файл</string>

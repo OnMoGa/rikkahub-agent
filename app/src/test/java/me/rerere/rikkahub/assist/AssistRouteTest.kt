@@ -24,6 +24,18 @@ class AssistRouteTest {
     }
 
     @Test
+    fun `images alone hand off even without a transcript`() {
+        assertEquals(
+            AssistRoute.Handoff.Send(""),
+            AssistRoute.handoff(null, hasChatModel = true, hasImages = true),
+        )
+        assertEquals(
+            AssistRoute.Handoff.Prefill(""),
+            AssistRoute.handoff("  ", hasChatModel = false, hasImages = true),
+        )
+    }
+
+    @Test
     fun `configured chat model sends the transcript immediately`() {
         assertEquals(
             AssistRoute.Handoff.Send("turn on the lights"),

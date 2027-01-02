@@ -109,6 +109,14 @@ class FilesManager(
             dir.mkdirs()
         }
         uris.forEach { uri ->
+            // Already a managed chat file (e.g. an assistant-gesture handoff carries
+            // upload-folder URIs): reuse in place instead of copying a duplicate.
+            if (uri.scheme == "file" &&
+                uri.path?.startsWith(dir.path + File.separator) == true
+            ) {
+                newUris.add(uri)
+                return@forEach
+            }
             runCatching {
                 val sourceName = getFileNameFromUri(uri) ?: uri.lastPathSegment ?: "file"
                 val sourceMime = getFileMimeType(uri)

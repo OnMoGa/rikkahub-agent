@@ -60,6 +60,7 @@ import me.rerere.hugeicons.stroke.ComputerTerminal01
 import me.rerere.hugeicons.stroke.Files02
 import me.rerere.hugeicons.stroke.Folder01
 import me.rerere.hugeicons.stroke.Image02
+import me.rerere.hugeicons.stroke.MonitorSmartphone
 import me.rerere.hugeicons.stroke.MusicNote03
 import me.rerere.hugeicons.stroke.Package
 import me.rerere.hugeicons.stroke.Package01
@@ -450,7 +451,7 @@ private fun InjectionQuickConfigSheet(
 }
 
 @Composable
-private fun ImagePickButton(onClick: () -> Unit = {}) {
+internal fun ImagePickButton(onClick: () -> Unit = {}) {
     BigIconTextButton(icon = {
         Icon(HugeIcons.Image02, null)
     }, text = {
@@ -468,6 +469,17 @@ fun TakePicButton(onLaunchCamera: () -> Unit = {}) {
         Text(stringResource(R.string.take_picture))
     }) {
         onLaunchCamera()
+    }
+}
+
+@Composable
+fun ScreenshotButton(onClick: () -> Unit = {}) {
+    BigIconTextButton(icon = {
+        Icon(HugeIcons.MonitorSmartphone, null)
+    }, text = {
+        Text(stringResource(R.string.screenshot))
+    }) {
+        onClick()
     }
 }
 

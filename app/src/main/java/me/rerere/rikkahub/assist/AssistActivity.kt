@@ -1,6 +1,7 @@
 package me.rerere.rikkahub.assist
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -25,9 +26,9 @@ import org.koin.android.ext.android.inject
  * candidate for the exclusive `android.app.role.ASSISTANT` role.
  *
  * Flow: gate on ASR configuration → show the [AssistOverlay] listening surface → hand the
- * finished transcript to [RouteActivity] via [AssistRoute.ACTION_ASSIST_CHAT], which opens
- * a fresh chat and (when a chat model is configured) sends the transcript immediately.
- * Cancel / empty speech simply finishes.
+ * finished transcript and any captured attachments to [RouteActivity] via
+ * [AssistRoute.ACTION_ASSIST_CHAT], which opens a fresh chat and (when a chat model is
+ * configured) sends them immediately. Cancel / empty gestures simply finish.
  *
  * The system passes the foreground app as `Intent.EXTRA_ASSIST_PACKAGE`; screen context
  * scraped by [AssistVoiceInteractionSession] arrives as a follow-up
@@ -108,7 +109,7 @@ class AssistActivity : ComponentActivity() {
                     RikkahubTheme {
                         AssistOverlay(
                             onCancel = { finish() },
-                            onTranscript = ::deliverToChat,
+                            onHandoff = ::deliverToChat,
                         )
                     }
                 }
@@ -116,12 +117,16 @@ class AssistActivity : ComponentActivity() {
         }
     }
 
-    private fun deliverToChat(transcript: String) {
+    private fun deliverToChat(transcript: String, images: List<Uri>) {
         lifecycleScope.launch {
             // Re-check the chat model at delivery time — the user may have removed it while
             // the overlay was open. No model => prefill only, never auto-send.
             val settings = settingsStore.settingsFlow.first()
-            val handoff = AssistRoute.handoff(transcript, settings.getCurrentChatModel() != null)
+            val handoff = AssistRoute.handoff(
+                transcript,
+                hasChatModel = settings.getCurrentChatModel() != null,
+                hasImages = images.isNotEmpty(),
+            )
             if (handoff == null) {
                 finish()
                 return@launch
@@ -143,6 +148,10 @@ class AssistActivity : ComponentActivity() {
                     putExtra(
                         AssistRoute.EXTRA_AUTO_SEND,
                         handoff is AssistRoute.Handoff.Send,
+                    )
+                    putStringArrayListExtra(
+                        AssistRoute.EXTRA_IMAGES,
+                        ArrayList(images.map { it.toString() }),
                     )
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }

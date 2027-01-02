@@ -1057,6 +1057,9 @@
   <string name="tag_input_dialog_tag_exists">يوجد وسم بهذا الاسم بالفعل</string>
   <string name="tag_input_dialog_title">إضافة وسم</string>
   <string name="take_picture">التقاط صورة</string>
+  <string name="screenshot">لقطة شاشة</string>
+  <string name="assist_overlay_screenshot_unavailable">التقاط الشاشة عبر خدمة إمكانية الوصول؛ يُرجى تفعيلها من الإعدادات</string>
+  <string name="assist_overlay_screenshot_failed">فشل التقاط الشاشة: %1$s</string>
   <string name="test_tts">اختبار تحويل النص إلى كلام</string>
   <string name="text_area_fullscreen_edit">تعديل بملء الشاشة</string>
   <string name="text_area_import_failed">فشل استيراد الملف</string>

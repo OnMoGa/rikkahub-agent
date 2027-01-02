@@ -19,6 +19,12 @@ object AssistRoute {
     /** Plain-string extra carrying the final transcript. */
     const val EXTRA_TRANSCRIPT = "assist_transcript"
 
+    /**
+     * String-array-list extra carrying captured attachments (camera / screenshot / gallery)
+     * as file URI strings, consumed by [RouteActivity] into `Screen.Chat.files`.
+     */
+    const val EXTRA_IMAGES = "assist_images"
+
     /** Whether the transcript is sent immediately instead of only prefilled. */
     const val EXTRA_AUTO_SEND = "assist_auto_send"
 
@@ -50,13 +56,14 @@ object AssistRoute {
         if (hasAsrProvider) LaunchGate.Ready else LaunchGate.NeedAsrSetup
 
     /**
-     * Decide how a finished utterance is delivered. Blank transcripts (cancel / no speech)
-     * produce null: the gesture ends without opening a chat. [transcript] is trimmed before
-     * it is carried.
+     * Decide how a finished gesture is delivered. Nothing to hand off (blank transcript and
+     * no attachments — cancel / no speech) produces null: the gesture ends without opening a
+     * chat. [transcript] is trimmed before it is carried; attachments travel alongside it via
+     * [EXTRA_IMAGES] and don't affect the Send/Prefill decision.
      */
-    fun handoff(transcript: String?, hasChatModel: Boolean): Handoff? {
+    fun handoff(transcript: String?, hasChatModel: Boolean, hasImages: Boolean = false): Handoff? {
         val text = transcript?.trim().orEmpty()
-        if (text.isEmpty()) return null
+        if (text.isEmpty() && !hasImages) return null
         return if (hasChatModel) Handoff.Send(text) else Handoff.Prefill(text)
     }
 }
